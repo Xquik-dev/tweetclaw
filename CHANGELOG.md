@@ -2,6 +2,12 @@
 
 All notable public changes appear in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Build against OpenClaw 2026.11.7. Supported hosts stay at 2026.7.1 or newer.
+
 ## [1.10.0] - 2026-11-09
 
 ### Added
