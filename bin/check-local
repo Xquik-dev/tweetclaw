@@ -82,6 +82,10 @@ run_check "npm ci" \
 	"Sync package-lock.json with package.json, then retry." \
 	npm ci --ignore-scripts
 
+run_check "npm install resolves" \
+	"Pair the pinned versions so npm resolves the tree, then retry." \
+	npm install --package-lock-only --dry-run --ignore-scripts --no-audit --no-fund
+
 run_check "npm run check:all" \
 	"Fix the last npm script check:all started, then retry." \
 	npm run check:all
