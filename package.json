@@ -113,7 +113,7 @@
   "peerDependencies": {
     "mppx": "0.13.4",
     "openclaw": ">=2026.7.1",
-    "viem": "2.57.16"
+    "viem": "2.57.5"
   },
   "peerDependenciesMeta": {
     "mppx": {
@@ -134,15 +134,15 @@
     "eslint": "10.12.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-import-resolver-typescript": "4.4.5",
-    "eslint-plugin-import-x": "4.17.1",
-    "eslint-plugin-n": "18.4.1",
+    "eslint-plugin-import-x": "4.18.1",
+    "eslint-plugin-n": "18.5.0",
     "eslint-plugin-no-secrets": "2.3.3",
     "eslint-plugin-promise": "7.3.0",
     "eslint-plugin-regexp": "3.3.1",
     "eslint-plugin-security": "4.2.1",
     "eslint-plugin-sonarjs": "4.2.2",
     "eslint-plugin-unicorn": "78.0.0",
-    "fast-check": "4.10.2",
+    "fast-check": "4.11.0",
     "globals": "17.13.0",
     "jscpd": "5.4.1",
     "knip": "6.44.1",
@@ -150,13 +150,15 @@
     "openclaw": "2026.9.6",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "viem": "2.57.16",
+    "viem": "2.57.5",
     "vitest": "5.0.5"
   },
   "overrides": {
     "@modelcontextprotocol/sdk": "1.32.1",
-    "minimatch": "11.0.4",
+    "minimatch": "11.0.9",
+    "tar": "8.0.4",
     "undici": "8.12.3",
+    "ws": "8.23.0",
     "zod": "4.6.7"
   }
 }
