@@ -112,7 +112,7 @@ Confirm any amount returned by the API before payment.
 Install the optional MPP packages.
 
 ```bash
-npm i mppx@0.13.4 viem@2.57.16
+npm i mppx@0.13.4 viem@2.57.5
 ```
 
 ## Documentation
