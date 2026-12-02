@@ -41,7 +41,7 @@ arguments. The runtime injects the key.
 Use MPP mode for accountless payments on direct read routes. `explore` marks each one with `mpp`.
 
 ```bash
-npm i mppx@0.13.4 viem@2.57.16
+npm i mppx@0.13.4 viem@2.57.5
 openclaw config set plugins.entries.tweetclaw.config.tempoSigningKey "$MPP_SIGNING_KEY"
 ```
 
