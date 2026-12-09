@@ -127,7 +127,7 @@ async function initMpp(
 
   return (offer) => asFetch(createClient({
     fetch: xquikOnly(baseFetch),
-    // 1 payment for 1 request. A second challenge ends the request. https://github.com/wevm/mppx/blob/mppx@0.13.4/src/client/internal/Fetch.ts#L240
+    // 1 payment for 1 request. A second challenge ends the request. https://github.com/wevm/mppx/blob/mppx@0.22.4/src/client/internal/Fetch.ts#L446
     maxPaymentRetries: 1,
     methods: [tempo({ account, expectedRecipients: [MPP_RECIPIENT] })],
     onChallenge: (challenge: unknown, helpers: unknown): unknown => {
