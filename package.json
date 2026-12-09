@@ -141,7 +141,7 @@
     "eslint-plugin-regexp": "3.3.1",
     "eslint-plugin-security": "4.2.1",
     "eslint-plugin-sonarjs": "4.2.2",
-    "eslint-plugin-unicorn": "78.0.0",
+    "eslint-plugin-unicorn": "80.0.0",
     "fast-check": "4.11.0",
     "globals": "17.13.0",
     "jscpd": "5.4.1",
