@@ -2,6 +2,12 @@
 
 All notable public changes appear in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Pin the optional MPP packages to mppx 0.22.4 & viem 2.57.19.
+
 ## [1.10.0] - 2026-11-09
 
 ### Added

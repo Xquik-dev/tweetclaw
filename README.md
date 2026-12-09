@@ -150,7 +150,7 @@ Machine Payments Protocol (MPP) pays for single lookups with no account or API k
 Create an MPP account with `mppx account create`.
 
 ```bash
-npm i mppx@0.13.4 viem@2.57.5
+npm i mppx@0.22.4 viem@2.57.19
 openclaw config set plugins.entries.tweetclaw.config.tempoSigningKey "$MPP_SIGNING_KEY"
 ```
 

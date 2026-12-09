@@ -141,7 +141,7 @@ openclaw config set plugins.entries.tweetclaw.config.apiKey "$XQUIK_API_KEY"
 Set up MPP mode.
 
 ```bash
-npm i mppx@0.13.4 viem@2.57.5
+npm i mppx@0.22.4 viem@2.57.19
 openclaw config set plugins.entries.tweetclaw.config.tempoSigningKey "$MPP_SIGNING_KEY"
 ```
 
