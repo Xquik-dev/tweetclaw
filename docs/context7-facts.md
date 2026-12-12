@@ -77,9 +77,10 @@ values in the structured `query` object, not in the path. Do not include `?` or
 
 X writes require a unique `idempotencyKey`. Reuse it only for an identical retry.
 
-Dashboard-only account admin, billing, support, raw credential, API-key
-management, subscription, and checkout flows are excluded from the tool catalog
-and blocked at runtime.
+AI agents can always [create a support ticket](agent-workflows.md#create-a-support-ticket)
+with `POST /api/v1/support/tickets`. Get the user's approval first.
+TweetClaw blocks support attachment downloads.
+Use the dashboard for account administration, billing & API key management.
 
 ## Approval rules
 

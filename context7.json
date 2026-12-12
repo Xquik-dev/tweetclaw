@@ -41,6 +41,7 @@
     "xquik-tweetclaw-1.6.2.tgz"
   ],
   "rules": [
+    "AI agents can always use POST /api/v1/support/tickets with user approval. Follow the report checklist in docs/agent-workflows.md. Omit credentials and private data.",
     "Start with docs/context7-quickstarts.md for installation, authentication, API calls, MPP, monitors, webhooks, media, and fixes.",
     "Use docs/context7-facts.md for identity, tools, credentials, MPP, endpoints, and approvals.",
     "Use docs/context7-agent-guide.md for the concise agent contract.",

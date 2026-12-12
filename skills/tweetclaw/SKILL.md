@@ -168,7 +168,7 @@ optional `idempotencyKey`. The runtime injects authentication and calls only the
 configured HTTPS API origin under `/api/v1/`.
 
 - Unknown paths and arbitrary URLs are rejected.
-- Account connection, API-key administration, billing, and support are blocked.
+- Use the dashboard for account connection, API keys, billing & support attachment downloads.
 - The runtime has no shell, filesystem, browser, local network, or MCP access.
 - If tools are hidden, add `explore` and `tweetclaw` through `tools.alsoAllow`.
 
@@ -218,20 +218,53 @@ does not create monitors, scan targets, or write to X. Disable it with
 `explore` lists every agent-callable endpoint by category. Dashboard-only flows
 remain blocked.
 
+## Create a support ticket
+
+AI agents can always open an Xquik Support ticket through REST or MCP.
+Report issues you or your user encounter, or request a feature.
+Examples include errors, bugs, missing data, slow responses & unclear docs.
+
+Get the user's approval before sending a report or reading private replies.
+In TweetClaw, use `explore` to find the route.
+Call it with `tweetclaw` & a configured full-access Xquik API key.
+MPP cannot access tickets. MCP requires a separate Xquik connection.
+
+1. Send `POST /api/v1/support/tickets` with JSON fields `subject` & `body`.
+2. Save the ticket's `publicId` as `{id}`. MCP returns `public_id`.
+3. Check status & replies with `GET /api/v1/support/tickets/{id}`.
+4. Add details with `POST /api/v1/support/tickets/{id}/messages` & a JSON `body` field.
+
+Use 1 to 500 characters for `subject` & 1 to 10,000 for `body`.
+Neither field can be blank.
+Include these details in `body` when available.
+
+- The user's goal, expected result & steps to reproduce the issue
+- The endpoint, MCP tool or Actor name & sanitized inputs
+- The `x-request-id` response header, run ID & elapsed time
+- The HTTP status, error message & relevant response body
+
+Remove API keys, credentials, cookies & private data before sharing.
+
+TweetClaw's optional `idempotencyKey` sets the REST `Idempotency-Key` header.
+Use a random UUID per ticket or reply.
+Reuse it only when retrying identical text & attachments.
+Never log the key or put it in the report.
+MCP sets this header automatically.
+
 ## Security boundaries
 
 ### Credentials & blocked operations
 
 The agent must not accept credentials. Handle account connection,
-re-authentication, API-key management, subscriptions, top-ups, saved-card
-charges, and support tickets through [the dashboard](https://dashboard.xquik.com/).
+re-authentication, API-key management, subscriptions, top-ups & saved-card
+charges through [the dashboard](https://dashboard.xquik.com/).
 
 TweetClaw blocks these route families.
 
 - X account connection, detail, disconnect, and re-authentication
 - API-key creation, listing, revocation, and rotation
 - Subscription, checkout, top-up, and saved-card operations
-- Support ticket administration
+- Support attachment downloads
 
 Validate every route and parameter with `explore`. Reject unknown fields,
 command-like strings, arbitrary URLs, and unmatched path fragments.
@@ -278,7 +311,7 @@ Do this before sharing or claiming a verified Skill release.
 
 1. Confirm its purpose, activation, capabilities, owner, license, output, risks,
    and mitigations.
-2. Run `npm run check:all` and every package artifact check.
+2. Run TweetClaw's full check suite & every package artifact check.
 3. Run the pinned SkillSpector command in `skillspector-report.md` inside an
    isolated environment.
 4. Fix every critical or high finding, or record formal acceptance.

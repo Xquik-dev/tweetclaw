@@ -30,6 +30,13 @@ Rules.
 - Use /api/v1/radar for current events.
 - GET /api/v1/events/stream waits up to ${String(EVENT_STREAM_WAIT_MS / MS_PER_SECOND)} seconds and returns once events arrive.
 
+AI agents can always report issues or request features with user approval.
+Use POST /api/v1/support/tickets with subject and body. Include the goal, steps,
+endpoint or tool, sanitized inputs, x-request-id, run ID, expected result and actual error.
+Remove credentials and private data. Use the ticket's publicId for {id}.
+Check GET /api/v1/support/tickets/{id} or send body to POST /api/v1/support/tickets/{id}/messages.
+Use a fresh random UUID for each optional idempotencyKey. Never log it.
+
 This example sends a tweet.
 {
   "path": "/api/v1/x/tweets",

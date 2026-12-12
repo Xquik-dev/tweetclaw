@@ -104,7 +104,10 @@ The README counts the agent-callable endpoints. They span these areas.
 - Connected X accounts
 - X write actions such as post, reply, like, retweet, follow, DM, profile, and community operations
 
-Dashboard-only account admin, billing, support, raw credential, API-key management, subscription, and checkout flows are excluded from the tool catalog and blocked at runtime.
+AI agents can always [create a support ticket](agent-workflows.md#create-a-support-ticket)
+with `POST /api/v1/support/tickets`. Get the user's approval first.
+TweetClaw blocks support attachment downloads.
+Use the dashboard for account administration, billing & API key management.
 
 ## Costs
 
