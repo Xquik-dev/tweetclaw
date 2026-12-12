@@ -198,3 +198,6 @@ If live calls return setup guidance, configure either `apiKey` or `tempoSigningK
 If an MPP call is rejected, use `explore` with `mpp: true`. Direct MPP covers tweet lookup, user lookup, follower check, article lookup, trends, X trends, and community info. Other paid reads require an API key with prepaid credits. Media download requires account-backed access.
 
 If a path is rejected, remove embedded query strings and fragments from the path, then provide query fields through the structured `query` object.
+
+AI agents can always [create a support ticket](agent-workflows.md#create-a-support-ticket)
+with `POST /api/v1/support/tickets`. Get the user's approval first.
