@@ -518,6 +518,26 @@ describe('generate-api-contract', () => {
     expect(readContractFile()).toBe(before);
   });
 
+  it('reports drift when only a JSON error response changes', () => {
+    expect.assertions(3);
+    generate();
+    const before = readContractFile();
+    writeSpec(withPaths((paths) => {
+      paths['/api/v1/launch/pads'] = {
+        get: stub('Launch Pads', { responses: {
+          '200': OK_RESPONSE,
+          '4XX': { content: { 'application/json': { schema: {
+            properties: { reason: { type: 'string' } },
+          } } } },
+        } }),
+      };
+    }));
+    const check = generate('--check');
+    expect(check.status).toBe(1);
+    expect(check.stderr).toContain('the spec changes GET /api/v1/launch/pads');
+    expect(readContractFile()).toBe(before);
+  });
+
   it('fails the check when someone edits the README block by hand', () => {
     expect.assertions(2);
     generate();

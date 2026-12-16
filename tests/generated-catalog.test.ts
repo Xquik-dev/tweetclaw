@@ -157,9 +157,10 @@ describe('explore over the generated catalog', () => {
   });
 
   it('lists partial reply error fields without truncating the result', async () => {
-    expect.assertions(2);
+    expect.assertions(3);
     const result = await handleExplore({ errors: true, method: 'GET', path: '/api/v1/x/tweets/:id/replies' });
     const details = JSON.parse(result.content[0]?.text ?? '[]');
+    expect(details[0].errorShape).toContain('error: string | { message, type, code');
     expect(details[0].errorShape).toContain('fieldErrors');
     expect(details[0].errorShape).toContain('communityUnavailable');
   });

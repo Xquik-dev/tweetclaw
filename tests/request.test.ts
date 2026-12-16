@@ -189,10 +189,10 @@ describe('createProxiedRequest', () => {
     [{ code: 'private detail' }, ''],
     [{ code: 400 }, ''],
     [null, ''],
-  ] as const)('reports only a safe structured code for %j', async (error, suffix) => {
+  ] as const)('reports only a safe structured code for %j', async (payload, suffix) => {
     expect.assertions(1);
     const request = createProxiedRequest('https://xquik.com', 'xq_test', async () =>
-      new Response(JSON.stringify({ error }), { status: 400 }),
+      new Response(JSON.stringify({ error: payload }), { status: 400 }),
     );
     await expect(request('/api/v1/account')).rejects.toThrow(new Error(`Xquik API returned 400${suffix}.`));
   });

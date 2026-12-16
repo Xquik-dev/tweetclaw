@@ -396,7 +396,9 @@ function printShape(resolve: Resolve, raw: unknown, depth: number, printed: Set<
   const name = schemaName(raw);
   const schema = readSchema(resolve, raw);
   if (schema.alternatives !== undefined) {
-    return joinAlternatives(schema.alternatives.map((alternative) => printShape(resolve, alternative, depth, printed)));
+    return joinAlternatives(schema.alternatives.map((alternative) =>
+      printShape(resolve, alternative, depth, printed) || schemaType(resolve, alternative),
+    ));
   }
   if (schema.type === "array") {
     return `[${printShape(resolve, schema.items, depth, printed) || schemaType(resolve, schema.items)}]`;
