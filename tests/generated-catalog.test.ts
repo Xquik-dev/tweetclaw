@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Xquik Contributors
 // SPDX-License-Identifier: MIT
 
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import contract from '../generated-api-contract.json' with { type: 'json' };
 import { isProhibitedRequest } from '../src/request.js';
@@ -146,6 +147,23 @@ describe('explore over the generated catalog', () => {
       .toStrictEqual([exploreOne('GET', '/api/v1/x/broadcasts/:id')]);
   });
 
+  it('lists the budget header and community details on top posts', () => {
+    expect.assertions(2);
+    const top = exploreOne('GET', '/api/v1/x/tweets/top');
+    expect(top?.parameters).toContainEqual(expect.objectContaining({
+      in: 'header', name: 'X-Xquik-Page-Budget-Ms', required: false, type: 'integer',
+    }));
+    expect(top?.responseShape).toContain('communityUnavailable');
+  });
+
+  it('lists partial reply error fields without truncating the result', async () => {
+    expect.assertions(2);
+    const result = await handleExplore({ errors: true, method: 'GET', path: '/api/v1/x/tweets/:id/replies' });
+    const details = JSON.parse(result.content[0]?.text ?? '[]');
+    expect(details[0].errorShape).toContain('fieldErrors');
+    expect(details[0].errorShape).toContain('communityUnavailable');
+  });
+
   it('marks the 21 MPP routes and no others', () => {
     expect.assertions(1);
     const endpoints = explore({ limit: 100, mpp: true });
@@ -233,6 +251,37 @@ describe('tweetclaw over the generated catalog', () => {
     expect(result.isError).toBe(false);
     expect(result.sent.map((request) => [request.method, request.url]))
       .toStrictEqual([[method, `https://xquik.com${path}`]]);
+  });
+
+  it('sends the fetch timeout by default for top posts', async () => {
+    expect.assertions(1);
+    const result = await call({ path: '/api/v1/x/tweets/top' });
+    expect(result.sent[0]?.headers).toMatchObject({ 'X-Xquik-Page-Budget-Ms': '30000' });
+  });
+
+  it('sends each whole page budget as a decimal header', async () => {
+    expect.assertions(1);
+    const results = await fc.check(fc.asyncProperty(fc.nat(), async (pageBudgetMs) => {
+      const result = await call({ pageBudgetMs, path: '/api/v1/x/tweets/top' });
+      const headers = result.sent[0]?.headers;
+      return typeof headers === 'object' && headers !== null && 'X-Xquik-Page-Budget-Ms' in headers
+        && headers['X-Xquik-Page-Budget-Ms'] === String(pageBudgetMs);
+    }));
+    expect(results.failed).toBe(false);
+  });
+
+  it.each([-1, 0.1, Number.MAX_SAFE_INTEGER + 1])('rejects the invalid budget %s before sending', async (pageBudgetMs) => {
+    expect.assertions(2);
+    const result = await call({ pageBudgetMs, path: '/api/v1/x/tweets/top' });
+    expect(result.text).toContain('pageBudgetMs');
+    expect(result.sent).toStrictEqual([]);
+  });
+
+  it('refuses a budget on a route without the header', async () => {
+    expect.assertions(2);
+    const result = await call({ pageBudgetMs: 9000, path: '/api/v1/account' });
+    expect(result.text).toContain('Leave out pageBudgetMs');
+    expect(result.sent).toStrictEqual([]);
   });
 
   it.each(BLOCKED_CALLS)('refuses %s %s without a request', async (method, path) => {

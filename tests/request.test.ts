@@ -184,6 +184,19 @@ describe('createProxiedRequest', () => {
     await expect(request('/api/v1/account')).rejects.toThrow('Xquik API returned 402 (payment_required).');
   });
 
+  it.each([
+    [{ code: 'invalid_input', message: 'private', next_step: 'private' }, ' (invalid_input)'],
+    [{ code: 'private detail' }, ''],
+    [{ code: 400 }, ''],
+    [null, ''],
+  ] as const)('reports only a safe structured code for %j', async (error, suffix) => {
+    expect.assertions(1);
+    const request = createProxiedRequest('https://xquik.com', 'xq_test', async () =>
+      new Response(JSON.stringify({ error }), { status: 400 }),
+    );
+    await expect(request('/api/v1/account')).rejects.toThrow(new Error(`Xquik API returned 400${suffix}.`));
+  });
+
   it('omits API error codes when the error body has no string code', async () => {
     expect.assertions(1);
     const mockFetch: typeof fetch = async () =>

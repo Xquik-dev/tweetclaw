@@ -35,6 +35,7 @@ interface RequestOptions {
   readonly body?: unknown;
   readonly idempotencyKey?: string;
   readonly lastEventId?: string;
+  readonly pageBudgetMs?: number;
   readonly method?: string;
   readonly query?: Readonly<Record<string, string>>;
 }
@@ -44,6 +45,7 @@ type RequestFunction = (path: string, options?: Readonly<RequestOptions>) => Pro
 type FetchFunction = typeof fetch;
 
 interface ExploreParams {
+  readonly errors?: boolean;
   readonly category?: string;
   readonly free?: boolean;
   readonly limit?: number;
@@ -57,6 +59,7 @@ interface TweetclawParams {
   readonly body?: unknown;
   readonly idempotencyKey?: string;
   readonly lastEventId?: string;
+  readonly pageBudgetMs?: number;
   readonly method?: string;
   readonly path: string;
   readonly query?: Readonly<Record<string, boolean | number | string>>;

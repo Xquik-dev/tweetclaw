@@ -41,7 +41,7 @@ async function main(): Promise<void> {
   const contractPath = join(values.root, "generated-api-contract.json");
   const readmePath = join(values.root, "README.md");
 
-  const spec = await readSpec(positionals[0] ?? OPENAPI_URL);
+  const spec = await readSpec(positionals[0] ?? process.env["XQUIK_OPENAPI_SPEC"] ?? OPENAPI_URL);
   const { absentExclusions, contract } = buildContract(spec, CATALOG_POLICY);
   const serialized = serializeContract(contract);
   const committedReadme = readFileSync(readmePath, "utf8");

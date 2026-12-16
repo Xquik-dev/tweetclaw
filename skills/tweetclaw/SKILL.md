@@ -167,6 +167,10 @@ Invoke one catalog-listed endpoint with a path, method, query object, body, and
 optional `idempotencyKey`. The runtime injects authentication and calls only the
 configured HTTPS API origin under `/api/v1/`.
 
+Set `errors` to `true` in `explore` to list error fields for a path.
+For `GET /api/v1/x/tweets/top`, set `pageBudgetMs` to a nonnegative integer.
+TweetClaw sends `X-Xquik-Page-Budget-Ms` and defaults to 30000 milliseconds.
+
 - Unknown paths and arbitrary URLs are rejected.
 - Use the dashboard for account connection, API keys, billing & support attachment downloads.
 - The runtime has no shell, filesystem, browser, local network, or MCP access.

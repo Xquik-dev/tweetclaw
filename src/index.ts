@@ -151,6 +151,7 @@ interface OpenClawApi {
 const EXPLORE_PARAMETERS = {
   properties: {
     category: { description: 'Filter by endpoint category', type: 'string' },
+    errors: { description: 'Show error response fields for matching operations', type: 'boolean' },
     free: { description: 'Filter by free or paid endpoints', type: 'boolean' },
     limit: { default: 25, description: 'Maximum results', maximum: 100, minimum: 1, type: 'number' },
     method: { description: 'HTTP method filter', enum: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'], type: 'string' },
@@ -184,6 +185,11 @@ const TWEETCLAW_PARAMETERS = {
       type: 'string',
     },
     method: { default: 'GET', description: 'HTTP method', enum: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'], type: 'string' },
+    pageBudgetMs: {
+      description: 'Milliseconds to wait on reads that list X-Xquik-Page-Budget-Ms.',
+      minimum: 0,
+      type: 'integer',
+    },
     path: { description: 'Catalog-listed /api/v1/... endpoint path', type: 'string' },
     query: {
       additionalProperties: { type: ['string', 'number', 'boolean'] },
@@ -223,10 +229,11 @@ function asPluginConfig(value: unknown): PluginConfig {
 function asExploreParams(params: unknown): Readonly<ExploreParams> {
   const value = asObject(params);
   if (value === undefined) return {};
-  const { category, free, limit, method, mpp, path, query } = value;
+  const { category, errors, free, limit, method, mpp, path, query } = value;
 
   return {
     ...(typeof category === 'string' ? { category } : {}),
+    ...(typeof errors === 'boolean' ? { errors } : {}),
     ...(typeof free === 'boolean' ? { free } : {}),
     ...(typeof limit === 'number' ? { limit } : {}),
     ...(typeof method === 'string' ? { method } : {}),
@@ -252,7 +259,7 @@ function asTweetclawParams(params: unknown): Readonly<TweetclawParams> {
   if (value === undefined) {
     return { path: '' };
   }
-  const { body, idempotencyKey, lastEventId, method, path, query: rawQuery } = value;
+  const { body, idempotencyKey, lastEventId, method, pageBudgetMs, path, query: rawQuery } = value;
   if (typeof path !== 'string') {
     return { path: '' };
   }
@@ -262,6 +269,7 @@ function asTweetclawParams(params: unknown): Readonly<TweetclawParams> {
     ...(body === undefined ? {} : { body }),
     ...(typeof idempotencyKey === 'string' ? { idempotencyKey } : {}),
     ...(typeof lastEventId === 'string' ? { lastEventId } : {}),
+    ...(typeof pageBudgetMs === 'number' ? { pageBudgetMs } : {}),
     ...(typeof method === 'string' ? { method } : {}),
     path,
     ...(query === undefined ? {} : { query }),

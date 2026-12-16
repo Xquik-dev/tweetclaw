@@ -126,6 +126,7 @@ interface CatalogOperation extends OperationKey {
   readonly agentProhibited?: boolean;
   readonly parameters: readonly CatalogParameter[];
   readonly responseShape: string;
+  readonly errorShape?: string;
 }
 
 interface ContractCounts {
@@ -440,6 +441,14 @@ function responseShape(resolve: Resolve, entry: Entry): string {
   return [...new Set(shapes)].join(" | ");
 }
 
+function errorShape(resolve: Resolve, entry: Entry): string {
+  const shapes = Object.entries(entry.responses)
+    .filter(([status]) => status === "default" || status.startsWith("4") || status.startsWith("5"))
+    .map(([status, raw]) => readContent(resolve, raw, `OpenAPI ${entry.key} response ${status}`)[JSON_CONTENT])
+    .flatMap((media) => media === undefined ? [] : [printShape(resolve, media.schema, SHAPE_DEPTH, new Set())]);
+  return joinAlternatives(shapes);
+}
+
 function needsBrowserSession(document: Document, entry: Entry): boolean {
   const requirements = entry.security ?? document.security;
   return requirements.length > 0 && requirements.every((requirement) => {
@@ -483,6 +492,7 @@ function describeOperation(context: Context, entry: Entry): CatalogOperation {
   const { document, policy, resolve } = context;
   const { key, method, path } = entry;
   const mpp = mppOffer(entry);
+  const errors = errorShape(resolve, entry);
   const isPrivateRead = policy.privateReads.includes(key);
   const isAgentProhibited = policy.agentProhibited.includes(key) || needsBrowserSession(document, entry);
   return {
@@ -499,6 +509,7 @@ function describeOperation(context: Context, entry: Entry): CatalogOperation {
       ...bodyParameters(resolve, entry),
     ],
     responseShape: responseShape(resolve, entry),
+    ...(errors === "" ? {} : { errorShape: errors }),
   };
 }
 
