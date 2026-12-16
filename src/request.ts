@@ -12,6 +12,7 @@ const API_KEY_HEADER = 'x-api-key';
 const AUTHORIZATION_HEADER = 'authorization';
 const IDEMPOTENCY_KEY_HEADER = 'Idempotency-Key';
 const LAST_EVENT_ID_HEADER = 'Last-Event-ID';
+const PAGE_BUDGET_HEADER = 'X-Xquik-Page-Budget-Ms';
 const EVENT_STREAM_CONTENT = 'text/event-stream';
 const EVENT_STREAM_WAIT_MS = 25_000;
 const BEARER_PREFIX = 'Bearer ';
@@ -39,6 +40,23 @@ function buildFetchHeaders(
     : { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey };
   const resume = lastEventId === undefined ? {} : { [LAST_EVENT_ID_HEADER]: lastEventId };
   return { ...auth, ...contentType, ...idempotency, ...resume };
+}
+
+function pageBudgetHeader(endpoint: EndpointInfo, budget?: number): Record<string, string> {
+  const acceptsBudget = endpoint.parameters.some(
+    (parameter) => parameter.in === 'header' && parameter.name === PAGE_BUDGET_HEADER,
+  );
+  if (!acceptsBudget) {
+    if (budget !== undefined) {
+      throw new Error(`Leave out pageBudgetMs for ${endpoint.method} ${endpoint.path}.`);
+    }
+    return {};
+  }
+  const milliseconds = budget ?? FETCH_TIMEOUT_MS;
+  if (!Number.isSafeInteger(milliseconds) || milliseconds < 0) {
+    throw new Error('Use a nonnegative integer for pageBudgetMs.');
+  }
+  return { [PAGE_BUDGET_HEADER]: String(milliseconds) };
 }
 
 function createBaseUrl(baseUrl: string): URL {
@@ -188,14 +206,20 @@ function isSafeErrorCode(value: string): boolean {
   return true;
 }
 
+function codeField(value: unknown): string | undefined {
+  return typeof value === 'object' && value !== null && 'code' in value && typeof value.code === 'string'
+    ? value.code
+    : undefined;
+}
+
 function stringErrorCode(value: unknown): string | undefined {
   if (typeof value !== 'object' || value === null) {
     return undefined;
   }
-  if ('error' in value && typeof value.error === 'string') {
-    return value.error;
+  if ('error' in value) {
+    return typeof value.error === 'string' ? value.error : codeField(value.error) ?? codeField(value);
   }
-  return 'code' in value && typeof value.code === 'string' ? value.code : undefined;
+  return codeField(value);
 }
 
 function safeErrorCode(value: unknown): string | undefined {
@@ -241,17 +265,20 @@ function createProxiedRequest(
   fetchFunction?: FetchFunction,
   payFor?: PayingFetch,
 ): RequestFunction {
-  return async (path: string, options?: Readonly<RequestOptions>): Promise<unknown> => {
-    const method = (options?.method ?? 'GET').toUpperCase();
+  return async (path: string, options: Readonly<RequestOptions> = {}): Promise<unknown> => {
+    const method = (options.method ?? 'GET').toUpperCase();
     const verdict = judgeRequest(method, path);
     if ('refusal' in verdict) {
       throw new Error(verdict.refusal);
     }
     const activeFetch = fetchFor(verdict.endpoint, fetchFunction, payFor);
-    const hasBody = options?.body !== undefined;
-    const response = await activeFetch(buildFetchUrl(baseUrl, canonicalPath(path), options?.query), {
+    const hasBody = options.body !== undefined;
+    const response = await activeFetch(buildFetchUrl(baseUrl, canonicalPath(path), options.query), {
       ...(hasBody ? { body: JSON.stringify(options.body) } : {}),
-      headers: buildFetchHeaders(credential, hasBody, options?.idempotencyKey, options?.lastEventId),
+      headers: {
+        ...buildFetchHeaders(credential, hasBody, options.idempotencyKey, options.lastEventId),
+        ...pageBudgetHeader(verdict.endpoint, options.pageBudgetMs),
+      },
       method,
       redirect: 'manual',
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),

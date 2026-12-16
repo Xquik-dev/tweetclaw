@@ -192,6 +192,10 @@ Invoke catalog-listed endpoints with structured fields.
 The runtime injects authentication.
 X (Twitter) writes also require `idempotencyKey`.
 
+Set `errors` to `true` in `explore` to list error fields for a path.
+For `GET /api/v1/x/tweets/top`, set `pageBudgetMs` to a nonnegative integer.
+TweetClaw sends `X-Xquik-Page-Budget-Ms` and defaults to 30000 milliseconds.
+
 Can your agent see the skill but not call TweetClaw tools?
 Add `explore` and `tweetclaw` to `tools.alsoAllow`.
 

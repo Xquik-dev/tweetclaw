@@ -16,6 +16,7 @@ Use "explore" first. Then provide these fields.
 - query holds the query parameters as an object
 - body holds the JSON request body
 - idempotencyKey is a unique key that X write actions require
+- pageBudgetMs sets X-Xquik-Page-Budget-Ms for reads that list this header
 - lastEventId resumes GET /api/v1/events/stream after the lastEventId it returned
 
 TweetClaw injects auth. Never pass keys, passwords, cookies, or TOTP secrets.
@@ -100,15 +101,7 @@ async function handleTweetclaw(options: Readonly<TweetclawOptions>): Promise<Too
 
     try {
       const result: unknown = await Promise.race([
-        request(requestInfo.path, {
-          ...(requestInfo.body === undefined ? {} : { body: requestInfo.body }),
-          ...(requestInfo.idempotencyKey === undefined
-            ? {}
-            : { idempotencyKey: requestInfo.idempotencyKey }),
-          ...(requestInfo.lastEventId === undefined ? {} : { lastEventId: requestInfo.lastEventId }),
-          method: requestInfo.method,
-          ...(requestInfo.query === undefined ? {} : { query: requestInfo.query }),
-        }),
+        request(requestInfo.path, requestInfo),
         timeout.promise,
       ]);
 

@@ -28,11 +28,14 @@ function jsonLines(items: readonly unknown[]): string {
 
 function serializeContract(contract: ApiContract): string {
   const parameters = intern(contract.operations.flatMap((operation) => operation.parameters));
-  const responseShapes = intern(contract.operations.map((operation) => operation.responseShape));
+  const responseShapes = intern(contract.operations.flatMap(({ responseShape, errorShape }) =>
+    errorShape === undefined ? [responseShape] : [responseShape, errorShape],
+  ));
   const operations = contract.operations.map((operation) => ({
     ...operation,
     parameters: operation.parameters.map((parameter) => parameters.positionOf(parameter)),
     responseShape: responseShapes.positionOf(operation.responseShape),
+    ...(operation.errorShape === undefined ? {} : { errorShape: responseShapes.positionOf(operation.errorShape) }),
   }));
   return [
     "{",
@@ -84,6 +87,7 @@ function expandOperations(serialized: string): Map<string, string> {
         ...operation,
         parameters: storedList(operation, "parameters").map((position) => storedAt(parameters, position, "parameters")),
         responseShape: storedAt(responseShapes, operation["responseShape"], "responseShape"),
+        ...(operation["errorShape"] === undefined ? {} : { errorShape: storedAt(responseShapes, operation["errorShape"], "errorShape") }),
       }),
     ];
   }));

@@ -294,12 +294,13 @@ describe('register', () => {
   });
 
   it('explore tool accepts every structured filter', async () => {
-    expect.assertions(1);
+    expect.assertions(2);
     const { api, tools } = createMockApi({ apiKey: 'xq_example' });
     register(api);
     const explore = tools.find((tool) => tool.name === 'explore');
     const result = await explore?.execute('call_filters', {
       category: 'twitter',
+      errors: true,
       free: false,
       limit: 5,
       method: 'GET',
@@ -308,6 +309,7 @@ describe('register', () => {
       query: 'tweet',
     });
     expect(result?.content[0]?.text).toContain('/api/v1/x/tweets/:id');
+    expect(result?.content[0]?.text).toContain('errorShape');
   });
 
   it('explore tool ignores unsupported filter types', async () => {
@@ -357,6 +359,18 @@ describe('register', () => {
       path: '/api/v1/x/tweets',
     });
     expect(result?.isError).toBeUndefined();
+  });
+
+  it('forwards a zero page budget without adding it to the query', async () => {
+    expect.assertions(2);
+    const { api, tools } = createMockApi({ apiKey: 'xq_example' });
+    register(api, async (input, init) => {
+      expect(String(input)).toBe('https://xquik.com/api/v1/x/tweets/top?q=music');
+      expect(init?.headers).toMatchObject({ 'X-Xquik-Page-Budget-Ms': '0' });
+      return new Response('{}');
+    });
+    const tweetclaw = tools.find((tool) => tool.name === 'tweetclaw');
+    await tweetclaw?.execute('call_top', { pageBudgetMs: 0, path: '/api/v1/x/tweets/top', query: { q: 'music' } });
   });
 
   it('tweetclaw tool resumes the event stream from a last event ID', async () => {

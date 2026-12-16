@@ -4,7 +4,7 @@
 import { API_SPEC, APPROVAL_FREE_READS } from '../api-spec.js';
 import { IDEMPOTENCY_KEY_HEADER, LAST_EVENT_ID_HEADER } from '../request.js';
 import { apiPathProblem, findRoute, matchesEndpointPath } from '../routes.js';
-import type { EndpointInfo, ExploreParams, TweetclawParams } from '../types.js';
+import type { EndpointInfo, ExploreParams, RequestOptions, TweetclawParams } from '../types.js';
 
 const DEFAULT_EXPLORE_LIMIT = 25;
 const MAX_EXPLORE_LIMIT = 100;
@@ -92,17 +92,10 @@ function requestNeedsApproval(method: string, path: string): boolean {
 function resolveCatalogRequest(
   params: Readonly<TweetclawParams>,
   options?: Readonly<{ mppMode?: boolean }>,
-): {
-  readonly body?: unknown;
-  readonly endpoint: EndpointInfo;
-  readonly idempotencyKey?: string;
-  readonly lastEventId?: string;
-  readonly method: string;
-  readonly path: string;
-  readonly query?: Readonly<Record<string, string>>;
-} {
+): RequestOptions & { readonly endpoint: EndpointInfo; readonly method: string; readonly path: string } {
   const method = normalizeMethod(params.method);
-  const { body, idempotencyKey, lastEventId, path } = params;
+  const { query: rawQuery, ...request } = params;
+  const { idempotencyKey, lastEventId, path } = request;
   const pathProblem = apiPathProblem(path);
   if (pathProblem !== undefined) {
     throw new Error(pathProblem);
@@ -117,16 +110,8 @@ function resolveCatalogRequest(
   validateWriteIdempotencyKey(endpoint, idempotencyKey);
   validateLastEventId(endpoint, lastEventId);
 
-  const query = normalizeQuery(params.query);
-  return {
-    body,
-    endpoint,
-    ...(idempotencyKey === undefined ? {} : { idempotencyKey }),
-    ...(lastEventId === undefined ? {} : { lastEventId }),
-    method,
-    path,
-    ...(query === undefined ? {} : { query }),
-  };
+  const query = normalizeQuery(rawQuery);
+  return { ...request, endpoint, method, ...(query === undefined ? {} : { query }) };
 }
 
 function endpointMatchesQuery(endpoint: Readonly<EndpointInfo>, query: string): boolean {
