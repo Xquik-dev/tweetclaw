@@ -1,10 +1,12 @@
-# TweetClaw, the OpenClaw X (Twitter) Bot Plugin
+# TweetClaw, the OpenClaw X (Twitter) API & bot plugin
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
+
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-TweetClaw brings the Xquik API to OpenClaw.
+TweetClaw brings the Xquik X (Twitter) API to OpenClaw.
 
 Use this OpenClaw Twitter plugin by Xquik to search tweets, export followers & post.
+Public reads need no X (Twitter) developer account.
 Every write waits for your approval.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -26,7 +28,7 @@ openclaw plugins install clawhub:@xquik/tweetclaw
 
 OpenClaw records the verified ClawHub publisher scope and package as the update source.
 
-Create an API key for account-backed X (Twitter) automation at [dashboard.xquik.com](https://dashboard.xquik.com/).
+Create an Xquik API key for account-backed X (Twitter) automation at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
 Then store it through OpenClaw.
 
 ```bash
@@ -72,7 +74,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 ## Scrape tweets & export followers
 
 Reads run through the same `tweetclaw` tool.
-Extractions export followers and following accounts.
+Extractions export followers & following accounts.
 
 ```text
 Search tweets about "AI agents" from the last day
@@ -119,8 +121,8 @@ Source builds require OpenClaw `2026.7.1` or newer.
 `OPENCLAW_NIX_MODE=1` turns off the plugin install and update commands.
 Install or update TweetClaw through your Nix OpenClaw source instead.
 
-Install TweetClaw before you add credentials if you want.
-The free `explore` catalog works at once.
+Install TweetClaw without credentials first.
+The free `explore` catalog works right away.
 Live calls return setup guidance.
 
 Agents with skill directories can install the packaged `SKILL.md` through [Skills.sh](https://www.skills.sh/xquik-dev/tweetclaw).
@@ -140,13 +142,13 @@ Keep API keys out of chats, documentation, logs & shell history.
 
 ### Credits for pay per use without a subscription
 
-Top up credits from the Xquik dashboard.
-An API key can spend prepaid credits on public paid reads without a subscription.
-TweetClaw does not create checkout sessions or charge saved payment methods from the agent.
+Top up credits at [dashboard.xquik.com](https://dashboard.xquik.com/en/billing).
+An Xquik API key spends prepaid credits on public reads without a subscription.
+TweetClaw never creates checkout sessions or charges saved cards from the agent.
 
 ### Direct MPP for accountless pay per use
 
-Machine Payments Protocol (MPP) pays for single lookups with no account or API key.
+Machine Payments Protocol (MPP) pays per lookup with no account or API key.
 Create an MPP account with `mppx account create`.
 
 ```bash
@@ -175,7 +177,7 @@ TweetClaw requires an HTTPS base URL with no embedded credentials.
 
 ## OpenClaw trust model
 
-TweetClaw uses 2 OpenClaw gates, which stop unattended publishing.
+TweetClaw uses 2 OpenClaw gates to stop unattended publishing.
 
 - Optional tool exposure. `explore` is a safe local catalog search that OpenClaw always loads. `tweetclaw` can read private data, spend credits or change X (Twitter) accounts. It stays off until you add it to `tools.alsoAllow`.
 - Per-call approval. Writes, private reads, paid calls & account-scoped calls trigger a plugin approval prompt. Recurring jobs do too. TweetClaw offers one-time approval or deny for those calls.
@@ -200,7 +202,7 @@ Can your agent see the skill but not call TweetClaw tools?
 Add `explore` and `tweetclaw` to `tools.alsoAllow`.
 
 OpenClaw shows an approval prompt before each write-like `tweetclaw` call.
-Review the structured request before you approve a post, DM, monitor, extraction or webhook.
+Review the request before you approve a post, DM, monitor, extraction or webhook.
 
 ## Create a support ticket
 
@@ -311,7 +313,7 @@ Private reads & X (Twitter) account actions need a connected account.
 
 ### Is TweetClaw the official X API?
 
-No. Xquik runs its own REST API.
+No. Xquik runs its own X (Twitter) REST API.
 TweetClaw calls that API, not the official X API.
 
 ## More Xquik tools
