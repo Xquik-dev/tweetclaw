@@ -1,4 +1,4 @@
-# TweetClaw, the OpenClaw X (Twitter) API & bot plugin
+# TweetClaw, the OpenClaw X (Twitter) bot & API plugin
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
@@ -144,7 +144,7 @@ Keep API keys out of chats, documentation, logs & shell history.
 
 Top up credits at [dashboard.xquik.com](https://dashboard.xquik.com/en/billing).
 An Xquik API key spends prepaid credits on public reads without a subscription.
-TweetClaw never creates checkout sessions or charges saved cards from the agent.
+TweetClaw never creates checkout sessions or charges saved payment methods from the agent.
 
 ### Direct MPP for accountless pay per use
 
