@@ -2,7 +2,7 @@
   "id": "tweetclaw",
   "name": "TweetClaw",
   "version": "1.10.0",
-  "description": "Twitter bot plugin for OpenClaw. Post, reply, search tweets, export followers & monitor accounts through Xquik. Not affiliated with X Corp.",
+  "description": "OpenClaw X (Twitter) API plugin & Twitter bot by Xquik. Search tweets, export followers, monitor accounts & post. Not affiliated with X Corp.",
   "activation": {
     "onStartup": false,
     "onCapabilities": ["tool"]
