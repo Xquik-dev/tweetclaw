@@ -212,7 +212,7 @@ TweetClaw requires an HTTPS base URL with no embedded credentials.
 TweetClaw uses 2 OpenClaw gates to stop unattended publishing.
 
 - Optional tool exposure. `explore` is a safe local catalog search that OpenClaw always loads. `tweetclaw` can spend credits or run approved X (Twitter) actions. It stays off until you add it to `tools.alsoAllow`.
-- Per-call approval. Writes, paid calls, recurring jobs & account-scoped actions trigger a plugin approval prompt. TweetClaw offers one-time approval or deny for those calls.
+- Per-call approval. Writes, private reads, paid calls, recurring jobs & account-scoped actions trigger a plugin approval prompt. TweetClaw offers one-time approval or deny for those calls.
 
 ## Tools
 
