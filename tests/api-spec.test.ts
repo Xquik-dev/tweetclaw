@@ -130,15 +130,20 @@ describe('API_SPEC', () => {
       [
         'additionalContext',
         'callToAction',
+        'candidateCount',
+        'count',
         'draft',
+        'generate',
         'goal',
         'hasLink',
         'hasMedia',
         'mediaType',
         'step',
         'styleUsername',
+        'targetText',
         'tone',
         'topic',
+        'tweetId',
       ],
     );
     expect(
