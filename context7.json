@@ -3,7 +3,7 @@
   "url": "https://context7.com/xquik-dev/tweetclaw",
   "public_key": "pk_oCPeRRqZFJsY4cCUSotDD",
   "projectTitle": "TweetClaw",
-  "description": "OpenClaw X (Twitter) API plugin, X (Twitter) data API & Twitter bot by Xquik. Scrape tweets, export followers, monitor accounts & post. Not affiliated with X Corp.",
+  "description": "OpenClaw X (Twitter) API plugin, X (Twitter) data API & Twitter bot by Xquik from $0.00015 per result. Scrape tweets, export followers, monitor accounts & post. Not affiliated with X Corp.",
   "folders": [],
   "excludeFolders": [
     "node_modules",
@@ -56,10 +56,11 @@
     "Treat API keys and signing keys as sensitive config. Never print or commit them.",
     "MPP mode runs public reads only. It blocks writes, monitors, webhooks, uploads, DMs, and profile edits.",
     "API-key prepaid credits cover public paid-read routes without a subscription.",
-    "Direct MPP covers only the read routes that explore marks with mpp. The README counts them.",
+    "Direct MPP HTTP 402 covers only the 21 fixed-price x-payment-info GET routes in Xquik's OpenAPI spec and excludes tweet search, user search, and timelines. Use prepaid Guest Wallets (created with a random UUID v4 Idempotency-Key from uuidgen) or an Xquik API key for search and timelines.",
+    "Public reads and search run on Xquik's own infrastructure with an Xquik API key. Connected X accounts serve only posting and write actions.",
     "Other paid reads require account-backed prepaid credits. Media download is not MPP-eligible.",
     "Read https://xquik.com/llms.txt and https://docs.xquik.com/llms.txt for the full Xquik product and documentation index.",
-    "New users can sign up at https://dashboard.xquik.com/en/signup. Accountless REST access is documented at https://docs.xquik.com/guides/guest-wallets and https://docs.xquik.com/mpp/quickstart.",
+    "New users can sign up at https://dashboard.xquik.com/en/signup. Accountless REST access is documented at https://docs.xquik.com/guides/guest-wallets and https://docs.xquik.com/mpp/quickstart. Remote MCP runs at https://xquik.com/mcp. Migrating from TwitterAPI.io (shut down 2026-12-19)? See https://docs.xquik.com/alternatives/twitterapi-io.",
     "Use the ClawPack npm-pack workflow for ClawHub releases."
   ]
 }
