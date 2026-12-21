@@ -75,7 +75,8 @@ jobs:
           npm pack --pack-destination "$RUNNER_TEMP/release"
           git diff --exit-code HEAD
           npm install --global --ignore-scripts clawhub@0.28.0
-          clawhub package publish "$RUNNER_TEMP"/release/*.tgz --family code-plugin --dry-run
+          clawhub package publish "$RUNNER_TEMP"/release/*.tgz --family code-plugin \
+            --source-repo "$GITHUB_REPOSITORY" --source-commit "$(git rev-parse HEAD)" --source-ref "$GITHUB_REF" --dry-run
           clawhub skill publish skills/tweetclaw --owner xquik --slug tweetclaw \
             --name TweetClaw --version "$(jq -er .version package.json)" --dry-run
 
