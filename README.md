@@ -3,7 +3,7 @@
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-TweetClaw brings the Xquik X (Twitter) scraper API to OpenClaw.
+TweetClaw brings the Xquik X (Twitter) data API & Twitter scraper to OpenClaw.
 
 Use this OpenClaw Twitter plugin & OpenClaw X (Twitter) skill by Xquik.
 Search tweets by date, export X (Twitter) followers & post a tweet.
@@ -30,6 +30,7 @@ openclaw plugins install clawhub:@xquik/tweetclaw
 
 OpenClaw records the verified ClawHub publisher scope and package as the update source.
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an X (Twitter) API key for account-backed X (Twitter) automation at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
 Then store your Xquik API key through OpenClaw.
 
@@ -167,6 +168,8 @@ Never put it in prompts or logs.
 [API coverage](#api-coverage) counts them.
 Other paid reads use prepaid credits.
 Media downloads and galleries require account-backed access.
+Read the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) for Tempo USDC setup.
+For prepaid accountless REST access outside OpenClaw, see [Guest Wallets](https://docs.xquik.com/guides/guest-wallets).
 
 ### Optional settings
 
@@ -287,6 +290,7 @@ Read every bucket in the [X (Twitter) rate limits guide](https://docs.xquik.com/
 
 TweetClaw uses Xquik X (Twitter) API pricing for account-backed automation and optional MPP reads.
 It works as a pay-per-use X (Twitter) API alternative.
+Pay-as-you-go credits never expire, & monthly plans include volume discounts.
 Compare X (Twitter) API cost before calling paid routes.
 Empty filtered searches & repeated pages incur no usage charge.
 See [Billing & Pricing](https://docs.xquik.com/guides/billing) for current plans, eligible endpoints, and live prices.
@@ -356,6 +360,7 @@ It works as an independent X (Twitter) API alternative, not the official X API.
 - Twitter integrations for [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase) & [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
 - X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com) and the [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview).
+- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
 
 ## License
 

@@ -125,6 +125,10 @@ npm i mppx@0.22.4 viem@2.57.19
 | [Read data richness](https://docs.xquik.com/guides/tweet-profile-api-fields) | Tweet, profile, and media fields |
 | [Rate limits](https://docs.xquik.com/guides/rate-limits) | Read, change, and X (Twitter) action limits |
 | [Billing](https://docs.xquik.com/guides/billing) | Current access and prices |
+| [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) | Prepaid accountless REST reads |
+| [MPP quickstart](https://docs.xquik.com/mpp/quickstart) | Per-call HTTP 402 reads |
+| [Xquik llms.txt](https://xquik.com/llms.txt) | Full product index for AI agents |
+| [Docs llms.txt](https://docs.xquik.com/llms.txt) | Complete documentation index |
 
 ## Use TweetClaw for
 
@@ -148,6 +152,7 @@ Keep keys out of issues, screenshots, tool arguments, and errors.
 The runtime injects credentials without exposing them to the agent.
 
 API key mode supports account-backed workflows and prepaid public reads.
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create the key at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
 
 MPP mode signs HTTP 402 proofs with a 66-character hex `tempoSigningKey`.

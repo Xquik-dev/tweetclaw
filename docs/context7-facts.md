@@ -10,6 +10,8 @@ Xquik is an independent third-party service. Not affiliated with X Corp. "Twitte
 | --- | --- |
 | Canonical package | `@xquik/tweetclaw` |
 | Canonical repository | `https://github.com/Xquik-dev/tweetclaw` |
+| Account signup | `https://dashboard.xquik.com/en/signup` |
+| Documentation & llms.txt | `https://docs.xquik.com` & `https://xquik.com/llms.txt` |
 | OpenClaw plugin ID | `tweetclaw` |
 | Package license | MIT |
 | Minimum Node version | 22 |
