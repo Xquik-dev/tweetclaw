@@ -7,6 +7,7 @@ TweetClaw brings the Xquik X (Twitter) data API & Twitter scraper to OpenClaw.
 
 Use this OpenClaw Twitter plugin & OpenClaw X (Twitter) skill by Xquik.
 Search tweets by date, export X (Twitter) followers & post a tweet.
+Pay-as-you-go reads cost $0.00015 per result.
 Run X (Twitter) advanced search without an X (Twitter) developer account.
 Public reads need only an Xquik API key on Xquik's infrastructure.
 Every write, DM bot reply & account action waits for your approval.
@@ -290,6 +291,7 @@ Read every bucket in the [X (Twitter) rate limits guide](https://docs.xquik.com/
 
 TweetClaw uses Xquik X (Twitter) API pricing for account-backed automation and optional MPP reads.
 It works as a pay-per-use X (Twitter) API alternative.
+Pay-as-you-go reads cost $0.00015 per result.
 Pay-as-you-go credits never expire, & monthly plans include volume discounts.
 Compare X (Twitter) API cost before calling paid routes.
 Empty filtered searches & repeated pages incur no usage charge.

@@ -1,7 +1,7 @@
 {
   "name": "@xquik/tweetclaw",
   "version": "1.10.0",
-  "description": "OpenClaw X (Twitter) API plugin, X (Twitter) data API & Twitter bot by Xquik. Scrape tweets, export followers, monitor accounts & post. Not affiliated with X Corp.",
+  "description": "OpenClaw X (Twitter) API plugin, X (Twitter) data API & Twitter bot by Xquik from $0.00015 per result. Scrape tweets, export followers, monitor accounts & post. Not affiliated with X Corp.",
   "license": "MIT",
   "packageManager": "npm@12.2.0",
   "type": "module",

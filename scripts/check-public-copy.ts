@@ -12,11 +12,21 @@ import { MPP_PRICE_PATTERN, RESTRICTED_BILLING_PATTERNS } from "./public-copy-ru
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const scannedExtensions = new Set([".cjs", ".js", ".json", ".jsx", ".md", ".mjs", ".ts", ".tsx", ".yaml", ".yml"]);
 const ignoredFiles = new Set(["scripts/check-public-copy.ts"]);
+const publicResultPriceFiles = new Set([
+  "README.md",
+  "context7.json",
+  "openclaw.plugin.json",
+  "package.json",
+]);
+const PUBLIC_RESULT_PRICE_PATTERN = /\$0\.00015 per result/gu;
 
 function withoutPublicMppPrices(file: string, line: string): string {
-  return file === "generated-api-contract.json" || file.startsWith("tests/")
+  const withoutMpp = file === "generated-api-contract.json" || file.startsWith("tests/")
     ? line.replaceAll(MPP_PRICE_PATTERN, "")
     : line;
+  return publicResultPriceFiles.has(file)
+    ? withoutMpp.replaceAll(PUBLIC_RESULT_PRICE_PATTERN, "")
+    : withoutMpp;
 }
 
 const BENCHMARK_START = "<!-- trust:win:start -->";
