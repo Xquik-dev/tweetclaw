@@ -27,6 +27,7 @@ openclaw config set tools.alsoAllow '["explore", "tweetclaw"]'
 
 ## Configure API key mode
 
+Create a key at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
 Use API key mode for account-backed workflows. Prepaid credits cover public paid-read routes without a subscription.
 
 ```bash

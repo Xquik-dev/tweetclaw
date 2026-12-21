@@ -129,6 +129,7 @@ Store credentials in OpenClaw plugin config.
 Never paste keys, passwords, cookies, or payment details into chats, docs, or logs.
 Keep credentials out of issues, screenshots, and tool arguments.
 
+Create an API key at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
 Set up API key mode.
 
 ```bash
@@ -204,6 +205,9 @@ Media downloads require account-backed access.
 
 If a path is rejected, remove query strings and fragments from `path`.
 Pass those fields through the structured `query` object instead.
+
+If an HTTP `429` occurs, wait for `Retry-After`.
+See [X (Twitter) rate limits](https://docs.xquik.com/guides/rate-limits) for every limit bucket.
 
 AI agents can always [create a support ticket](agent-workflows.md#create-a-support-ticket)
 with `POST /api/v1/support/tickets`. Get the user's approval first.

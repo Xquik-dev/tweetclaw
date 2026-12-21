@@ -7,9 +7,9 @@ TweetClaw brings the Xquik X (Twitter) scraper API to OpenClaw.
 
 Use this OpenClaw Twitter plugin & OpenClaw X (Twitter) skill by Xquik.
 Search tweets by date, export X (Twitter) followers & post a tweet.
-Run an X (Twitter) search without an X (Twitter) developer account.
+Run X (Twitter) advanced search without an X (Twitter) developer account.
 Public reads need only an Xquik API key on Xquik's infrastructure.
-Every write waits for your approval.
+Every write, DM bot reply & account action waits for your approval.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -77,6 +77,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 Reads run through the same `tweetclaw` tool.
 Run X (Twitter) search by date, search tweets by date & scrape tweets.
+Use this X (Twitter) scraper for X (Twitter) user lookup & profile views.
 Extractions export X (Twitter) followers & following accounts, or scrape X (Twitter) followers.
 
 ```text
@@ -254,8 +255,8 @@ These commands answer at once, without the LLM.
 ## Monitor X (Twitter) accounts & keyword alerts
 
 With polling on, TweetClaw checks your X (Twitter) monitor every 60 seconds.
-Monitor X (Twitter) accounts or monitor X (Twitter) keywords for live alerts.
-Get X (Twitter) keyword alerts & signed X (Twitter) webhook delivery.
+Monitor X (Twitter) accounts or monitor X (Twitter) keywords with X (Twitter) monitoring tools.
+Get X (Twitter) keyword alerts, live tweet alerts & signed X (Twitter) webhook delivery.
 Polling delivers new tweet, reply, quote & retweet events.
 
 Set up X (Twitter) monitoring first.
@@ -275,10 +276,19 @@ Bookmark, like, follow, block, mute & notification state of the fetching account
 
 See [Read Data Richness](https://docs.xquik.com/guides/tweet-profile-api-fields) for exact tweet, profile & media fields.
 
+## X (Twitter) API rate limits
+
+Standard X (Twitter) API rate limits allow 500 reads per second.
+Resource changes allow 6,000 requests per minute, and X (Twitter) actions allow 120.
+Wait for `Retry-After` after HTTP `429` responses.
+Read every bucket in the [X (Twitter) rate limits guide](https://docs.xquik.com/guides/rate-limits).
+
 ## X (Twitter) API pricing & access
 
 TweetClaw uses Xquik X (Twitter) API pricing for account-backed automation and optional MPP reads.
 It works as a pay-per-use X (Twitter) API alternative.
+Compare X (Twitter) API cost before calling paid routes.
+Empty filtered searches & repeated pages incur no usage charge.
 See [Billing & Pricing](https://docs.xquik.com/guides/billing) for current plans, eligible endpoints, and live prices.
 
 ## API coverage
@@ -317,6 +327,12 @@ Agents can call 192 of them through `tweetclaw`. TweetClaw leaves out the other 
 Install `@xquik/tweetclaw` in OpenClaw and add your Xquik API key.
 Enable `explore` and `tweetclaw`, then ask your agent to monitor or post.
 Every write waits for your approval before posting.
+
+### What are the X (Twitter) API rate limits in TweetClaw?
+
+Standard buckets allow 500 reads per second and 6,000 changes per minute.
+Connected X (Twitter) actions allow 120 requests per minute.
+Wait for `Retry-After` on HTTP `429`, and check [rate limits](https://docs.xquik.com/guides/rate-limits).
 
 ### Do I need an X (Twitter) developer account?
 

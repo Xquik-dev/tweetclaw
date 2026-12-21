@@ -122,7 +122,14 @@ charges. For MPP, show `mpp.price` from `explore`. Confirm price, scope, and
 limit before paid work.
 
 TweetClaw never creates checkout sessions or charges saved payment methods.
-Users top up credits in the Xquik dashboard.
+Users top up credits at [dashboard.xquik.com](https://dashboard.xquik.com/en/billing).
+
+## Rate limits
+
+Standard X (Twitter) API rate limits allow 500 reads per second.
+Resource changes allow 6,000 requests per minute, and X (Twitter) actions allow 120.
+Wait for `Retry-After` on HTTP `429`.
+See [X (Twitter) rate limits](https://docs.xquik.com/guides/rate-limits).
 
 ## Event polling
 
