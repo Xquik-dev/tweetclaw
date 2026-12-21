@@ -19,14 +19,19 @@ const publicResultPriceFiles = new Set([
   "package.json",
 ]);
 const PUBLIC_RESULT_PRICE_PATTERN = /\$0\.00015 per result/gu;
+const PUBLIC_README_CANONICAL_CREDITS_PATTERN =
+  /\b(?:0|1|2|5|10|30|66,666|140,000|770,000|1,670,000)\s+credits?(?:\s+per\s+(?:entry|hour|result))?\b/gu;
 
 function withoutPublicMppPrices(file: string, line: string): string {
   const withoutMpp = file === "generated-api-contract.json" || file.startsWith("tests/")
     ? line.replaceAll(MPP_PRICE_PATTERN, "")
     : line;
-  return publicResultPriceFiles.has(file)
+  const withoutResultPrice = publicResultPriceFiles.has(file)
     ? withoutMpp.replaceAll(PUBLIC_RESULT_PRICE_PATTERN, "")
     : withoutMpp;
+  return file === "README.md"
+    ? withoutResultPrice.replaceAll(PUBLIC_README_CANONICAL_CREDITS_PATTERN, "")
+    : withoutResultPrice;
 }
 
 const BENCHMARK_START = "<!-- trust:win:start -->";

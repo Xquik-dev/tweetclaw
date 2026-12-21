@@ -95,7 +95,7 @@ It returns the current supported route.
 | Customer question | Catalog query | Next step |
 | --- | --- | --- |
 | How can I search tweets? | `search tweets by query` | Call the listed read route. |
-| How can I read an X (Twitter) timeline? | `list recent tweets posted by a user` | Approve private timelines. |
+| How can I read an X (Twitter) timeline? | `list recent tweets posted by a user` | Pass the username or ID. |
 | How can I export followers? | `run extraction` | Choose followers, then approve. |
 | How can I scrape following accounts? | `run extraction` | Choose following, then approve. |
 | How can I monitor an account or keyword? | `create monitor` | Approve recurring usage. |
@@ -139,8 +139,9 @@ npx skills add xquik-dev/tweetclaw
 ```
 
 TweetClaw is an OpenClaw plugin, not an MCP server.
-For remote MCP clients, add `https://xquik.com/mcp`.
-Then follow the [client compatibility guide](https://docs.xquik.com/mcp/overview#client-compatibility).
+For remote MCP clients, connect `https://xquik.com/mcp` over Streamable HTTP using OAuth 2.1 or an `x-api-key` header.
+Code Mode loads 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
+Follow the [MCP overview](https://docs.xquik.com/mcp/overview) and [client compatibility guide](https://docs.xquik.com/mcp/overview#client-compatibility).
 
 ## Configure
 
@@ -152,9 +153,9 @@ Top up credits at [dashboard.xquik.com](https://dashboard.xquik.com/en/billing).
 An Xquik API key spends prepaid credits on public reads without a subscription.
 TweetClaw never creates checkout sessions or charges saved payment methods from the agent.
 
-### Direct MPP for accountless pay per use
+### Direct MPP HTTP 402 for accountless pay per use
 
-Machine Payments Protocol (MPP) pays per lookup with no account or API key.
+Machine Payments Protocol (MPP) pays per lookup with Tempo USDC and no Xquik account or API key.
 Create an MPP account with `mppx account create`.
 
 ```bash
@@ -165,12 +166,35 @@ openclaw config set plugins.entries.tweetclaw.config.tempoSigningKey "$MPP_SIGNI
 Keep the signing key in local OpenClaw config.
 Never put it in prompts or logs.
 
+Direct MPP HTTP 402 covers only the 21 fixed-price `x-payment-info` GET routes in Xquik's OpenAPI spec: single tweet (`GET /api/v1/x/tweets/{id}`), tweet embed (`GET /api/v1/x/tweets/{id}/embed`), tweet translation (`GET /api/v1/x/tweets/{id}/translation`), user profile (`GET /api/v1/x/users/{id}`), follow check (`GET /api/v1/x/followers/check`), X Article (`GET /api/v1/x/articles/{tweetId}` at USD 0.00075), trends (`GET /api/v1/x/trends`) and its `/api/v1/trends` alias, community info and analytics (`GET /api/v1/x/communities/{id}/info`, `GET /api/v1/x/communities/{id}/analytics`), list info (`GET /api/v1/x/lists/{id}`), broadcast (`GET /api/v1/x/broadcasts/{id}`), Space and Space replay (`GET /api/v1/x/spaces/{id}`, `GET /api/v1/x/spaces/{id}/replay`), and 7 sports routes under `/api/v1/x/sports/{league}/games`.
+The 20 non-article direct MPP routes cost USD 0.00015 each.
+Direct MPP does not cover tweet search, user search, or timelines.
+Use a prepaid Guest Wallet or an Xquik API key for search and timeline reads.
+
 `explore` marks each MPP route with its price per call.
 [API coverage](#api-coverage) counts them.
-Other paid reads use prepaid credits.
 Media downloads and galleries require account-backed access.
 Read the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) for Tempo USDC setup.
-For prepaid accountless REST access outside OpenClaw, see [Guest Wallets](https://docs.xquik.com/guides/guest-wallets).
+
+### Prepaid Guest Wallets
+
+Need accountless REST access outside OpenClaw for tweet search, user search, timelines, or follower reads?
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund from USD 10 to USD 250 with no Xquik signup, at USD 0.00015 per credit.
+Create a hosted checkout after explicit confirmation with a cryptographically random UUID v4 `Idempotency-Key` from `uuidgen`.
+
+```bash
+idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
+response=$(curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $idempotency_key" \
+  -d '{"amount_minor": 1000, "currency": "usd"}')
+XQUIK_GUEST_KEY=$(jq -r '.api_key' <<<"$response")
+checkout_url=$(jq -r '.checkout_url' <<<"$response")
+```
+
+Store `api_key` and `Idempotency-Key` as secrets, never in prompts, logs, or source code.
+Share only `checkout_url` to complete checkout, then poll `GET https://xquik.com/api/v1/guest-wallets/status` with `Authorization: Bearer $XQUIK_GUEST_KEY` until `usable` is `true`.
+Guest Wallets cover eligible paid-read routes only and exclude writes, monitors, webhooks, extractions, draws, and account management.
 
 ### Optional settings
 
@@ -187,8 +211,8 @@ TweetClaw requires an HTTPS base URL with no embedded credentials.
 
 TweetClaw uses 2 OpenClaw gates to stop unattended publishing.
 
-- Optional tool exposure. `explore` is a safe local catalog search that OpenClaw always loads. `tweetclaw` can read private data, spend credits or change X (Twitter) accounts. It stays off until you add it to `tools.alsoAllow`.
-- Per-call approval. Writes, private reads, paid calls & account-scoped calls trigger a plugin approval prompt. Recurring jobs do too. TweetClaw offers one-time approval or deny for those calls.
+- Optional tool exposure. `explore` is a safe local catalog search that OpenClaw always loads. `tweetclaw` can spend credits or run approved X (Twitter) actions. It stays off until you add it to `tools.alsoAllow`.
+- Per-call approval. Writes, paid calls, recurring jobs & account-scoped actions trigger a plugin approval prompt. TweetClaw offers one-time approval or deny for those calls.
 
 ## Tools
 
@@ -289,13 +313,26 @@ Read every bucket in the [X (Twitter) rate limits guide](https://docs.xquik.com/
 
 ## X (Twitter) API pricing & access
 
-TweetClaw uses Xquik X (Twitter) API pricing for account-backed automation and optional MPP reads.
-It works as a pay-per-use X (Twitter) API alternative.
-Pay-as-you-go reads cost $0.00015 per result.
-Pay-as-you-go credits never expire, & monthly plans include volume discounts.
-Compare X (Twitter) API cost before calling paid routes.
-Empty filtered searches & repeated pages incur no usage charge.
-See [Billing & Pricing](https://docs.xquik.com/guides/billing) for current plans, eligible endpoints, and live prices.
+Xquik is the cheapest X (Twitter) data API and pay-per-use X (Twitter) API alternative.
+Pay-as-you-go reads cost $0.00015 per result, with no subscription needed and no free tier on Xquik or marketplaces.
+
+- **Pay-as-you-go.** USD 0.00015 per credit, or USD 0.15 per 1,000 results. The minimum top-up is USD 10 for 66,666 credits, and credits never expire.
+- **Starter plan.** USD 20 per month for 140,000 credits (USD 0.00014 per credit). Unused credits carry over and monitor slots are unlimited.
+- **Pro plan.** USD 99 per month for 770,000 credits (USD 0.00013 per credit). Unused credits carry over and monitor slots are unlimited.
+- **Business plan.** USD 199 per month for 1,670,000 credits (USD 0.00012 per credit, up to 20% less than pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
+- **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
+- **Posts and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
+- **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, or follow.
+- **Active monitors.** 30 credits per active monitor-hour. 1-second checks, stored events, and signed webhooks are included.
+- **Zero-charge guarantee.** 0 credits on empty, failed, duplicate, or filtered searches.
+
+Compare X (Twitter) API cost in [Billing & Pricing](https://docs.xquik.com/guides/billing) for current plans, eligible endpoints, and live prices, or add credits on [billing](https://dashboard.xquik.com/en/billing).
+
+### Migrating from TwitterAPI.io
+
+TwitterAPI.io permanently shut down on 2026-12-19 (`410 service_discontinued`).
+Xquik is the fastest, cheapest drop-in TwitterAPI.io alternative using the same `x-api-key` header and `next_cursor` pagination at USD 0.00015 per unique, delivered, filter-matching result with 0 credits on empty calls.
+Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io).
 
 ## API coverage
 
@@ -322,7 +359,7 @@ Agents can call 192 of them through `tweetclaw`. TweetClaw leaves out the other 
 | Extraction | Extraction tools, giveaway draws, exports | Account-backed |
 | Media | Authenticated media download, gallery links | Account-backed |
 | Monitoring | Create monitors, view events, manage webhooks, Telegram links | Account-backed |
-| X (Twitter) | Search, lookups, timelines, articles, trends, lists, communities, Spaces, jobs, bookmarks, notifications | Account-backed or MPP where eligible |
+| X (Twitter) | Search, lookups, timelines, articles, trends, lists, communities, Spaces, jobs | Account-backed or MPP where eligible |
 | X (Twitter) accounts | List connected account handles for explicit user-selected actions | Account-backed |
 | X (Twitter) write | Post, reply, like, retweet, follow, remove follower, DM, upload media, profile, communities | Account-backed with approval |
 
@@ -342,8 +379,8 @@ Wait for `Retry-After` on HTTP `429`, and check [rate limits](https://docs.xquik
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads run on Xquik's infrastructure with only an Xquik API key.
-Connected X (Twitter) accounts power posting and write actions, never public reads.
+No. Public reads and search run on Xquik's own infrastructure with 1 Xquik API key.
+Connected X (Twitter) accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, and direct messages.
 
 ### Is TweetClaw the official X API?
 

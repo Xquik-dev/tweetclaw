@@ -17,9 +17,11 @@ repository-code: https://github.com/Xquik-dev/tweetclaw
 license: MIT
 keywords:
   - Xquik
+  - X (Twitter) data API
   - OpenClaw
   - OpenClaw Twitter
   - Twitter bot
   - Twitter automation
+  - TwitterAPI.io alternative
   - scrape tweets
   - X API
