@@ -58,8 +58,21 @@ Confirm the artifact contains `dist/`, `openclaw.plugin.json`, and
 
 ## Publish
 
-Releases run from a maintainer machine. GitHub Actions and trusted publishing
-are not used.
+Configure the npm trusted publisher for `@xquik/tweetclaw`. Use
+`Xquik-dev/tweetclaw`, `release.yml` and the protected `npm` environment.
+Allow direct publishing. The ClawHub skill uses `CLAWHUB_TOKEN`.
+
+Merge the version change to `master` and push the matching `v<version>` tag.
+The workflow builds the plugin and previews the ClawHub uploads. After the
+required reviewer approves the `npm` deployment, the workflow publishes the
+archive to npm with provenance, then publishes the ClawHub plugin and skill.
+
+To run `workflow_dispatch`, select the version tag. Leave `dry_run` on to
+preview the release or clear it to request approval for publishing.
+
+### Local release
+
+Use the local path only when the workflow will not publish that version.
 
 npm publishes with a token from the macOS Keychain. The release never uses the
 machine's own npm sign-in and never prints the token. Set it up once.
@@ -96,8 +109,8 @@ the checkout has changes or the tag is not the current master commit. A rerun
 skips each target that already has the version.
 
 `scripts/with-npm-token.ts` reads the token into a temporary npm user config
-with mode 600. The file exists only while `npm publish` runs. The release uses
-no provenance and no OIDC.
+with mode 600. The file exists only while `npm publish` runs. Only the local
+path uses this file. The workflow uses OIDC for npm.
 
 ## Verify public readbacks
 

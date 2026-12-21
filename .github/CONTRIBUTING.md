@@ -28,3 +28,8 @@ Sign the commit, open a pull request, and resolve every blocking comment.
 A different person must approve non-trivial changes.
 
 Report vulnerabilities through [the security policy](../SECURITY.md).
+
+## Releases
+
+Select the version tag for `workflow_dispatch`. The protected `npm` environment
+requires approval before publishing. See the [release guide](../docs/clawpack-release.md).
