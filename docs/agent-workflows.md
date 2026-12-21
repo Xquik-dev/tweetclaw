@@ -24,7 +24,8 @@ Ask for explicit approval before these actions.
 - Uploading media or using media in a post.
 - Creating, pausing, deleting, or testing monitors and webhooks.
 - Starting extraction jobs or giveaway draws.
-- Reading connected-account bookmarks, notifications, DMs, usage, or credit balance.
+- Reading private or account-scoped bookmarks, timeline, notifications, or DMs.
+- Reading connected accounts, usage, or credit balance.
 - Running paid or bulk work.
 - Using MPP payments.
 

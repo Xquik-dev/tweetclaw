@@ -129,7 +129,7 @@ After approval, call the catalog-listed write endpoint.
 }
 ```
 
-Ask for approval again if the user changes the text, account, or target.
+Ask for approval again if the text, account, target, media, or action changes.
 Do not add links, hashtags, mentions, claims, or media the user did not request.
 
 ## Extractions & draws

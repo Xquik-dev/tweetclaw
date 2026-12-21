@@ -127,6 +127,7 @@ TweetClaw has 3 modes.
 
 Store credentials in OpenClaw plugin config.
 Never paste keys, passwords, cookies, or payment details into chats, docs, or logs.
+Keep credentials out of issues, screenshots, and tool arguments.
 
 Set up API key mode.
 
@@ -197,7 +198,7 @@ If live calls return setup guidance, configure either `apiKey` or `tempoSigningK
 
 If an MPP call is rejected, run `explore` with `mpp: true`.
 Direct MPP covers tweet lookup, user lookup, follower check, articles, and communities.
-It also covers worldwide X (Twitter) trends.
+It also covers regional trends and X (Twitter) trends.
 Other paid reads use an API key with prepaid credits.
 Media downloads require account-backed access.
 

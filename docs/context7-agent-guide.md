@@ -108,7 +108,7 @@ The README counts the agent-callable endpoints. They span these areas.
 - X (Twitter) search, tweets, users, timelines, articles, trends, lists, communities, and Spaces
 - Jobs, bookmarks, notifications, and DMs
 - Connected X (Twitter) accounts
-- X (Twitter) writes for posts, replies, likes, retweets, follows, DMs, profiles, and communities
+- X (Twitter) writes to post, reply, like, retweet, follow, DM & edit profiles or communities
 
 AI agents can always [create a support ticket](agent-workflows.md#create-a-support-ticket)
 with `POST /api/v1/support/tickets`. Get the user's approval first.
