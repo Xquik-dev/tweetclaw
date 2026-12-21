@@ -14,6 +14,7 @@ Xquik is an independent third-party service. Not affiliated with X Corp. "Twitte
 | Package license | MIT |
 | Minimum Node version | 22 |
 | OpenClaw compatibility floor | `2026.7.1` |
+| Standard rate limits | 500 reads/s, 6,000 changes/min, 120 X (Twitter) actions/min |
 
 ## Tools
 

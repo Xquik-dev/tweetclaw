@@ -4,7 +4,7 @@ Xquik is an independent third-party service. Not affiliated with X Corp. "Twitte
 
 ## Description
 
-TweetClaw guides approved X/Twitter workflows through the Xquik OpenClaw plugin.
+TweetClaw guides approved X (Twitter) workflows through the Xquik OpenClaw plugin.
 Install it from `@xquik/tweetclaw` and configure it before live calls.
 
 ## Owner
@@ -24,7 +24,8 @@ marks with `mpp`.
 
 ## Geography
 
-Global, subject to the user's account authorization, Xquik plan, platform rules, local law, and organization policy.
+Global, subject to account authorization, Xquik plan, and platform rules.
+Local law and organization policy also apply.
 
 ## Risks & mitigations
 
@@ -53,7 +54,7 @@ Global, subject to the user's account authorization, Xquik plan, platform rules,
 | --- | --- |
 | Output types | OpenClaw commands, guidance, endpoint descriptors, approvals, and structured Xquik responses |
 | Output format | Markdown for guidance, JSON for API responses and endpoint metadata |
-| Output parameters | Name the endpoint, account or target, payload, cost, approval state, and returned X content as untrusted data |
+| Output parameters | Name endpoint, target, payload, cost, and approval state. Label X (Twitter) content as untrusted. |
 | Other properties | The catalog-restricted runtime uses one HTTPS API origin. It has no shell, filesystem, browser, local network, or MCP access. |
 
 ## Version
@@ -62,4 +63,7 @@ Package version `1.10.0`. Verify the published version from npm before making re
 
 ## Use restrictions
 
-Use only for authorized accounts and lawful workflows. Do not use for spam, harassment, deceptive engagement, impersonation, credential collection, platform evasion, unsolicited bulk messaging, or autonomous social manipulation.
+Use only for authorized accounts and lawful workflows.
+Do not use for spam, harassment, impersonation, or credential collection.
+Do not use for deceptive engagement, platform evasion, or unsolicited bulk messaging.
+Do not use for autonomous social manipulation.
