@@ -3,7 +3,7 @@
   "url": "https://context7.com/xquik-dev/tweetclaw",
   "public_key": "pk_oCPeRRqZFJsY4cCUSotDD",
   "projectTitle": "TweetClaw",
-  "description": "OpenClaw X (Twitter) API plugin & Twitter bot by Xquik. Search tweets, export followers, monitor accounts & post. Not affiliated with X Corp.",
+  "description": "OpenClaw X (Twitter) API plugin, X (Twitter) data API & Twitter bot by Xquik. Scrape tweets, export followers, monitor accounts & post. Not affiliated with X Corp.",
   "folders": [],
   "excludeFolders": [
     "node_modules",
@@ -58,6 +58,8 @@
     "API-key prepaid credits cover public paid-read routes without a subscription.",
     "Direct MPP covers only the read routes that explore marks with mpp. The README counts them.",
     "Other paid reads require account-backed prepaid credits. Media download is not MPP-eligible.",
+    "Read https://xquik.com/llms.txt and https://docs.xquik.com/llms.txt for the full Xquik product and documentation index.",
+    "New users can sign up at https://dashboard.xquik.com/en/signup. Accountless REST access is documented at https://docs.xquik.com/guides/guest-wallets and https://docs.xquik.com/mpp/quickstart.",
     "Use the ClawPack npm-pack workflow for ClawHub releases."
   ]
 }
