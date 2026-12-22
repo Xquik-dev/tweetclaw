@@ -94,12 +94,12 @@ It returns the current supported route.
 
 | Customer question | Catalog query | Next step |
 | --- | --- | --- |
-| How can I search tweets? | `search tweets by query` | Call the listed read route. |
-| How can I read an X (Twitter) timeline? | `list recent tweets posted by a user` | Pass the username or ID. |
-| How can I export followers? | `run extraction` | Choose followers, then approve. |
-| How can I scrape following accounts? | `run extraction` | Choose following, then approve. |
-| How can I monitor an account or keyword? | `create monitor` | Approve recurring usage. |
-| How can I post or reply? | `create tweet` | Approve each write. |
+| How can I search tweets? | `tweets include authors` | Call the listed read route. |
+| How can I read an X (Twitter) timeline? | `account timeline cursors` | Pass the username or ID. |
+| How can I export followers? | `single-target or multi-target extraction` | Choose followers, then approve. |
+| How can I scrape following accounts? | `single-target or multi-target extraction` | Choose following, then approve. |
+| How can I monitor an account or keyword? | `monitor, with no count limit` | Approve recurring usage. |
+| How can I post or reply? | `publishes a post` | Approve each write. |
 
 See the [agent workflow guide](docs/agent-workflows.md) for longer jobs.
 
@@ -337,13 +337,13 @@ Replace discontinued TwitterAPI.io OpenClaw skills or HTTP calls with catalog-ba
 
 | Discontinued TwitterAPI.io route | Catalog query (`explore`) | Xquik route (`tweetclaw`) |
 | --- | --- | --- |
-| `GET /twitter/tweet/advanced_search` | `search tweets by query` | `GET /api/v1/x/tweets/search` |
-| `GET /twitter/tweets` | `get tweets by ids` | `GET /api/v1/x/tweets` |
-| `GET /twitter/tweet/replies` | `get tweet replies` | `GET /api/v1/x/tweets/{id}/replies` |
-| `GET /twitter/user/info` | `get user profile` | `GET /api/v1/x/users/{id}` |
-| `GET /twitter/user/last_tweets` | `list recent tweets posted by a user` | `GET /api/v1/x/users/{id}/tweets` |
-| `GET /twitter/user/followers` | `get followers` | `GET /api/v1/x/users/{id}/followers` |
-| `POST /twitter/create_tweet_v2` | `create tweet` | `POST /api/v1/x/tweets` |
+| `GET /twitter/tweet/advanced_search` | `tweets include authors` | `GET /api/v1/x/tweets/search` |
+| `GET /twitter/tweets` | `requested IDs` | `GET /api/v1/x/tweets` |
+| `GET /twitter/tweet/replies` | `direct replies` | `GET /api/v1/x/tweets/{id}/replies` |
+| `GET /twitter/user/info` | `public profile with counts` | `GET /api/v1/x/users/{id}` |
+| `GET /twitter/user/last_tweets` | `account timeline cursors` | `GET /api/v1/x/users/{id}/tweets` |
+| `GET /twitter/user/followers` | `follower profiles` | `GET /api/v1/x/users/{id}/followers` |
+| `POST /twitter/create_tweet_v2` | `publishes a post` | `POST /api/v1/x/tweets` |
 
 Public reads run on Xquik's own infrastructure with no X account, cookies, or caller-managed proxies.
 Connected X accounts serve only posting and write actions after explicit user approval.
