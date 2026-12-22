@@ -59,7 +59,7 @@ Local law and organization policy also apply.
 
 ## Version
 
-Package version `1.10.0`. Verify the published version from npm before making release claims.
+Package version `1.11.0`. Verify the published version from npm before making release claims.
 
 ## Use restrictions
 

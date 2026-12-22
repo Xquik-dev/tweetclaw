@@ -1,7 +1,7 @@
 {
   "id": "tweetclaw",
   "name": "TweetClaw",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Cheapest OpenClaw X (Twitter) API plugin, X (Twitter) data API & Twitter bot by Xquik from $0.00015 per result. Scrape tweets & posts, export followers, monitor accounts & post. Not affiliated with X Corp.",
   "activation": {
     "onStartup": false,
