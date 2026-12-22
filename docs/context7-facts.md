@@ -10,13 +10,18 @@ Xquik is an independent third-party service. Not affiliated with X Corp. "Twitte
 | --- | --- |
 | Canonical package | `@xquik/tweetclaw` |
 | Canonical repository | `https://github.com/Xquik-dev/tweetclaw` |
+| Platform | `https://xquik.com` |
 | Account signup | `https://dashboard.xquik.com/en/signup` |
-| Documentation & llms.txt | `https://docs.xquik.com` & `https://xquik.com/llms.txt` |
+| Documentation and llms.txt | `https://docs.xquik.com`, `https://xquik.com/llms.txt`, and `https://docs.xquik.com/llms.txt` |
+| TwitterAPI.io migration (shut down 2026-12-19) | `https://docs.xquik.com/alternatives/twitterapi-io` |
 | OpenClaw plugin ID | `tweetclaw` |
 | Package license | MIT |
 | Minimum Node version | 22 |
 | OpenClaw compatibility floor | `2026.7.1` |
 | Standard rate limits | 500 reads/s, 6,000 changes/min, 120 X (Twitter) actions/min |
+
+Public reads and search run on Xquik's own infrastructure with an Xquik API key.
+Connected X accounts serve only posting and write actions after explicit user approval.
 
 ## Tools
 

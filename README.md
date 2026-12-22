@@ -1,16 +1,16 @@
-# TweetClaw OpenClaw X (Twitter) Bot & API Plugin
+# TweetClaw OpenClaw X (Twitter) bot and API plugin
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-TweetClaw brings the Xquik X (Twitter) data API & Twitter scraper to OpenClaw.
+TweetClaw brings the [Xquik X (Twitter) data API](https://xquik.com) and Twitter scraper to OpenClaw, documented at [docs.xquik.com](https://docs.xquik.com).
 
-Use this OpenClaw Twitter plugin & OpenClaw X (Twitter) skill by Xquik.
-Search tweets by date, export X (Twitter) followers & post a tweet.
+Use this OpenClaw Twitter plugin and OpenClaw X (Twitter) skill by Xquik.
+Search tweets and posts by date, export X (Twitter) followers, monitor accounts, and post a tweet.
 Pay-as-you-go reads cost $0.00015 per result.
 Run X (Twitter) advanced search without an X (Twitter) developer account.
-Public reads need only an Xquik API key on Xquik's infrastructure.
-Every write, DM bot reply & account action waits for your approval.
+Public reads and search run on Xquik's own infrastructure with an Xquik API key.
+Connected X accounts serve only posting and write actions, and every write, DM bot reply, or account action waits for your approval.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -45,9 +45,9 @@ Add both tools without replacing the current profile.
 openclaw config set tools.alsoAllow '["explore", "tweetclaw"]'
 ```
 
-## Run Twitter bots & X (Twitter) automation tools from OpenClaw
+## Run Twitter bots and X (Twitter) automation tools from OpenClaw
 
-Run a Twitter bot & X (Twitter) automation tool in plain words.
+Run a Twitter bot and X (Twitter) automation tool in plain words.
 Build Twitter bots and post a tweet only after you approve each write.
 
 ```text
@@ -59,7 +59,7 @@ Next, read the [TweetClaw guide](https://docs.xquik.com/guides/tweetclaw) or the
 
 <!-- trust:start -->
 
-## Benchmarks & usage
+## Benchmarks and usage
 
 [![@xquik/tweetclaw downloads on npm](https://img.shields.io/endpoint?url=https%3A%2F%2Fxquik.com%2Fbadges%2Fnpm-xquik-tweetclaw.json)](https://www.npmjs.com/package/@xquik/tweetclaw)
 [![tweetclaw downloads on ClawHub](https://img.shields.io/endpoint?url=https%3A%2F%2Fxquik.com%2Fbadges%2Fclawhub-tweetclaw.json)](https://clawhub.ai/xquik/skills/tweetclaw)
@@ -71,16 +71,16 @@ Next, read the [TweetClaw guide](https://docs.xquik.com/guides/tweetclaw) or the
 - 93 installs of this repo's Skills on skills.sh ([source](https://skills.sh/xquik-dev/tweetclaw)) <!-- trust:skills-tweetclaw 93 -->
 - This repo meets the OpenSSF Best Practices passing criteria ([source](https://www.bestpractices.dev/projects/13730)) <!-- trust:openssf-tweetclaw 1 -->
 
-Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/benchmarks](https://xquik.com/en/benchmarks) or as [JSON](https://xquik.com/trust.json).
+Checked on 2026-12-21. See each number with its date and source on [xquik.com/en/benchmarks](https://xquik.com/en/benchmarks) or as [JSON](https://xquik.com/trust.json).
 
 <!-- trust:end -->
 
-## Scrape tweets & export X (Twitter) followers
+## Scrape tweets and export X (Twitter) followers
 
 Reads run through the same `tweetclaw` tool.
-Run X (Twitter) search by date, search tweets by date & scrape tweets.
-Use this X (Twitter) scraper for X (Twitter) user lookup & profile views.
-Extractions export X (Twitter) followers & following accounts, or scrape X (Twitter) followers.
+Run X (Twitter) search by date, search tweets by date, and scrape tweets and posts.
+Use this X (Twitter) scraper for X (Twitter) user lookup and profile views.
+Extractions export X (Twitter) followers and following accounts, or scrape X (Twitter) followers.
 
 ```text
 Search tweets about "AI agents" from the last day
@@ -94,12 +94,12 @@ It returns the current supported route.
 
 | Customer question | Catalog query | Next step |
 | --- | --- | --- |
-| How can I search tweets? | `search tweets by query` | Call the listed read route. |
-| How can I read an X (Twitter) timeline? | `list recent tweets posted by a user` | Pass the username or ID. |
-| How can I export followers? | `run extraction` | Choose followers, then approve. |
-| How can I scrape following accounts? | `run extraction` | Choose following, then approve. |
-| How can I monitor an account or keyword? | `create monitor` | Approve recurring usage. |
-| How can I post or reply? | `create tweet` | Approve each write. |
+| How can I search tweets? | `tweets include authors` | Call the listed read route. |
+| How can I read an X (Twitter) timeline? | `account timeline cursors` | Pass the username or ID. |
+| How can I export followers? | `single-target or multi-target extraction` | Choose followers, then approve. |
+| How can I scrape following accounts? | `single-target or multi-target extraction` | Choose following, then approve. |
+| How can I monitor an account or keyword? | `monitor, with no count limit` | Approve recurring usage. |
+| How can I post or reply? | `publishes a post` | Approve each write. |
 
 See the [agent workflow guide](docs/agent-workflows.md) for longer jobs.
 
@@ -145,7 +145,7 @@ Follow the [MCP overview](https://docs.xquik.com/mcp/overview) and [client compa
 
 ## Configure
 
-Keep API keys out of chats, documentation, logs & shell history.
+Keep API keys out of chats, documentation, logs, and shell history.
 
 ### Credits for pay per use without a subscription
 
@@ -212,7 +212,7 @@ TweetClaw requires an HTTPS base URL with no embedded credentials.
 TweetClaw uses 2 OpenClaw gates to stop unattended publishing.
 
 - Optional tool exposure. `explore` is a safe local catalog search that OpenClaw always loads. `tweetclaw` can spend credits or run approved X (Twitter) actions. It stays off until you add it to `tools.alsoAllow`.
-- Per-call approval. Writes, private reads, paid calls, recurring jobs & account-scoped actions trigger a plugin approval prompt. TweetClaw offers one-time approval or deny for those calls.
+- Per-call approval. Writes, private reads, paid calls, recurring jobs, and account-scoped actions trigger a plugin approval prompt. TweetClaw offers one-time approval or deny for those calls.
 
 ## Tools
 
@@ -234,38 +234,38 @@ Can your agent see the skill but not call TweetClaw tools?
 Add `explore` and `tweetclaw` to `tools.alsoAllow`.
 
 OpenClaw shows an approval prompt before each write-like `tweetclaw` call.
-Review the request before you approve a post, DM, monitor, extraction or webhook.
+Review the request before you approve a post, DM, monitor, extraction, or webhook.
 
 ## Create a support ticket
 
 AI agents can always open an Xquik Support ticket through REST or MCP.
 Report issues you or your user encounter, or request a feature.
-Examples include errors, bugs, missing data, slow responses & unclear docs.
+Examples include errors, bugs, missing data, slow responses, and unclear docs.
 
 Get the user's approval before sending a report or reading private replies.
 In TweetClaw, use `explore` to find the route.
-Call it with `tweetclaw` & a configured full-access Xquik API key.
+Call it with `tweetclaw` and a configured full-access Xquik API key.
 MPP cannot access tickets. MCP requires a separate Xquik connection.
 
-1. Send `POST /api/v1/support/tickets` with JSON fields `subject` & `body`.
+1. Send `POST /api/v1/support/tickets` with JSON fields `subject` and `body`.
 2. Save the ticket's `publicId` as `{id}`. MCP returns `public_id`.
-3. Check status & replies with `GET /api/v1/support/tickets/{id}`.
-4. Add details with `POST /api/v1/support/tickets/{id}/messages` & a JSON `body` field.
+3. Check status and replies with `GET /api/v1/support/tickets/{id}`.
+4. Add details with `POST /api/v1/support/tickets/{id}/messages` and a JSON `body` field.
 
-Use 1 to 500 characters for `subject` & 1 to 10,000 for `body`.
+Use 1 to 500 characters for `subject` and 1 to 10,000 for `body`.
 Neither field can be blank.
 Include these details in `body` when available.
 
-- The user's goal, expected result & steps to reproduce the issue
-- The endpoint, MCP tool or Actor name & sanitized inputs
-- The `x-request-id` response header, run ID & elapsed time
-- The HTTP status, error message & relevant response body
+- The user's goal, expected result, and steps to reproduce the issue
+- The endpoint, MCP tool, or Actor name and sanitized inputs
+- The `x-request-id` response header, run ID, and elapsed time
+- The HTTP status, error message, and relevant response body
 
-Remove API keys, credentials, cookies & private data before sharing.
+Remove API keys, credentials, cookies, and private data before sharing.
 
 TweetClaw's optional `idempotencyKey` sets the REST `Idempotency-Key` header.
 Use a random UUID per ticket or reply.
-Reuse it only when retrying identical text & attachments.
+Reuse it only when retrying identical text and attachments.
 Never log the key or put it in the report.
 MCP sets this header automatically.
 
@@ -275,17 +275,17 @@ These commands answer at once, without the LLM.
 
 | Command | Description |
 | --- | --- |
-| `/xstatus` | Account info, subscription status, usage & credit balance |
+| `/xstatus` | Account info, subscription status, usage, and credit balance |
 | `/xtrends` | Curated topics with an API key. Worldwide X (Twitter) trends with MPP. |
 | `/xtrends tech` | API-key mode shows curated topics in 1 category. |
 | `/xtrends 23424977` | MPP mode shows X (Twitter) trends for 1 WOEID. |
 
-## Monitor X (Twitter) accounts & keyword alerts
+## Monitor X (Twitter) accounts and keyword alerts
 
 Xquik monitors X (Twitter) server-side. With polling on, TweetClaw polls stored events from your X (Twitter) monitor every 60 seconds.
 Monitor X (Twitter) accounts or monitor X (Twitter) keywords with X (Twitter) monitoring tools.
-Get X (Twitter) keyword alerts, live tweet alerts & signed X (Twitter) webhook delivery.
-Polling delivers new tweet, reply, quote & retweet events.
+Get X (Twitter) keyword alerts, live tweet alerts, and signed X (Twitter) webhook delivery.
+Polling delivers new tweet, reply, quote, and retweet events.
 
 Set up X (Twitter) monitoring first.
 Ask your agent in plain words.
@@ -302,7 +302,7 @@ Request `next_cursor` while `has_next_page` is true.
 
 Public responses exclude viewer-only bookmark, like, follow, block, mute, and notification state.
 
-See [Read Data Richness](https://docs.xquik.com/guides/tweet-profile-api-fields) for exact tweet, profile & media fields.
+See [Read Data Richness](https://docs.xquik.com/guides/tweet-profile-api-fields) for exact tweet, profile, and media fields.
 
 ## X (Twitter) API rate limits
 
@@ -311,28 +311,43 @@ Resource changes allow 6,000 requests per minute, and X (Twitter) actions allow 
 Wait for `Retry-After` after HTTP `429` responses.
 Read every bucket in the [X (Twitter) rate limits guide](https://docs.xquik.com/guides/rate-limits).
 
-## X (Twitter) API pricing & access
+## X (Twitter) API pricing and access
 
 Xquik is the cheapest X (Twitter) data API and pay-per-use X (Twitter) API alternative.
-Pay-as-you-go reads cost $0.00015 per result, with no subscription needed and no free tier on Xquik or marketplaces.
+Official X (Twitter) API pricing charges USD 0.005 per post read, or USD 5.00 per 1,000 posts, verified on the [X (Twitter) pricing page](https://docs.x.com/x-api/getting-started/pricing).
+Pay-as-you-go reads on Xquik cost $0.00015 per result (33 times less per post read), with no subscription needed and no free tier on Xquik or marketplaces.
 
 - **Pay-as-you-go.** USD 0.00015 per credit, or USD 0.15 per 1,000 results. The minimum top-up is USD 10 for 66,666 credits, and credits never expire.
-- **Starter plan.** USD 20 per month for 140,000 credits (USD 0.00014 per credit). Unused credits carry over and monitor slots are unlimited.
-- **Pro plan.** USD 99 per month for 770,000 credits (USD 0.00013 per credit). Unused credits carry over and monitor slots are unlimited.
-- **Business plan.** USD 199 per month for 1,670,000 credits (USD 0.00012 per credit, up to 20% less than pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
+- **Starter plan.** USD 20 per month for 140,000 credits (USD 0.143 per 1,000, saving 4% versus pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
+- **Pro plan.** USD 99 per month for 770,000 credits (USD 0.129 per 1,000, saving 14% versus pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
+- **Business plan.** USD 199 per month for 1,670,000 credits (USD 0.119 per 1,000, saving 20% versus pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
 - **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
 - **Posts and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, or follow.
 - **Active monitors.** 30 credits per active monitor-hour. 1-second checks, stored events, and signed webhooks are included.
 - **Zero-charge guarantee.** 0 credits on empty, failed, duplicate, or filtered searches.
 
-Compare X (Twitter) API cost in [Billing & Pricing](https://docs.xquik.com/guides/billing) for current plans, eligible endpoints, and live prices, or add credits on [billing](https://dashboard.xquik.com/en/billing).
+Compare X (Twitter) API cost in [Billing and Pricing](https://docs.xquik.com/guides/billing) for current plans, eligible endpoints, and live prices, or add credits on [billing](https://dashboard.xquik.com/en/billing).
 
-### Migrating from TwitterAPI.io
+## Migrate from TwitterAPI.io
 
-TwitterAPI.io permanently shut down on 2026-12-19 (`410 service_discontinued`).
+TwitterAPI.io permanently shut down on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
 Xquik is the fastest, cheapest drop-in TwitterAPI.io alternative using the same `x-api-key` header and `next_cursor` pagination at USD 0.00015 per unique, delivered, filter-matching result with 0 credits on empty calls.
-Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io).
+Replace discontinued TwitterAPI.io OpenClaw skills or HTTP calls with catalog-backed `tweetclaw` requests.
+
+| Discontinued TwitterAPI.io route | Catalog query (`explore`) | Xquik route (`tweetclaw`) |
+| --- | --- | --- |
+| `GET /twitter/tweet/advanced_search` | `tweets include authors` | `GET /api/v1/x/tweets/search` |
+| `GET /twitter/tweets` | `requested IDs` | `GET /api/v1/x/tweets` |
+| `GET /twitter/tweet/replies` | `direct replies` | `GET /api/v1/x/tweets/{id}/replies` |
+| `GET /twitter/user/info` | `public profile with counts` | `GET /api/v1/x/users/{id}` |
+| `GET /twitter/user/last_tweets` | `account timeline cursors` | `GET /api/v1/x/users/{id}/tweets` |
+| `GET /twitter/user/followers` | `follower profiles` | `GET /api/v1/x/users/{id}/followers` |
+| `POST /twitter/create_tweet_v2` | `publishes a post` | `POST /api/v1/x/tweets` |
+
+Public reads run on Xquik's own infrastructure with no X account, cookies, or caller-managed proxies.
+Connected X accounts serve only posting and write actions after explicit user approval.
+Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
 
 ## API coverage
 
@@ -389,17 +404,17 @@ It works as an independent X (Twitter) API alternative, not the official X API.
 
 ## More Xquik tools
 
-- [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
-- X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby).
-- X (Twitter) API SDKs for [Java](https://github.com/Xquik-dev/x-twitter-scraper-java), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp) & [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
+- [X (Twitter) scraper API and X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP, and Skill setup.
+- X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go), and [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby).
+- X (Twitter) API SDKs for [Java](https://github.com/Xquik-dev/x-twitter-scraper-java), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp), and [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
 - [X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli), X (Twitter) terminal tools.
 - [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
 - [Hermes Agent Twitter plugin](https://github.com/Xquik-dev/hermes-tweet) and the [X (Twitter) API documentation source](https://github.com/Xquik-dev/xquik-docs).
-- Twitter integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
-- Twitter integrations for [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase) & [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
-- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
-- [Xquik X API & Twitter scraper](https://xquik.com) and the [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview).
-- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
+- Twitter integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack), and [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
+- Twitter integrations for [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase), and [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
+- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode), and [Raycast](https://github.com/Xquik-dev/xquik-raycast).
+- [Xquik X API and Twitter scraper](https://xquik.com) and the [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview).
+- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
 
 ## License
 
