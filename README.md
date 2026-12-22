@@ -282,7 +282,7 @@ These commands answer at once, without the LLM.
 
 ## Monitor X (Twitter) accounts & keyword alerts
 
-Xquik monitors X (Twitter) server-side. With polling on, TweetClaw polls stored monitor events every 60 seconds.
+Xquik monitors X (Twitter) server-side. With polling on, TweetClaw polls stored events from your X (Twitter) monitor every 60 seconds.
 Monitor X (Twitter) accounts or monitor X (Twitter) keywords with X (Twitter) monitoring tools.
 Get X (Twitter) keyword alerts, live tweet alerts & signed X (Twitter) webhook delivery.
 Polling delivers new tweet, reply, quote & retweet events.
