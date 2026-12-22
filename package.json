@@ -151,7 +151,7 @@
     "@sinclair/typebox": "0.34.52",
     "@types/node": "26.6.6",
     "@typescript-eslint/eslint-plugin": "8.72.1",
-    "@typescript-eslint/parser": "8.72.1",
+    "@typescript-eslint/parser": "8.76.0",
     "@vitest/coverage-v8": "5.1.2",
     "@vitest/eslint-plugin": "1.6.27",
     "eslint": "10.16.0",
