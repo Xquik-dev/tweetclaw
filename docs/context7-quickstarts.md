@@ -100,10 +100,10 @@ Read recent user tweets after `explore` confirms the exact catalog path.
 
 ```json
 {
-  "path": "/api/v1/x/users/:id/tweets",
+  "path": "/api/v1/x/users/xquik/tweets",
   "method": "GET",
   "query": {
-    "limit": 25
+    "pageSize": 25
   }
 }
 ```
