@@ -136,7 +136,7 @@
   "peerDependencies": {
     "mppx": "0.22.4",
     "openclaw": ">=2026.7.1",
-    "viem": "2.57.19"
+    "viem": "2.58.13"
   },
   "peerDependenciesMeta": {
     "mppx": {
@@ -173,7 +173,7 @@
     "openclaw": "2026.9.6",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "viem": "2.57.19",
+    "viem": "2.58.13",
     "vitest": "5.1.2"
   },
   "overrides": {
