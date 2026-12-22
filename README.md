@@ -176,7 +176,7 @@ Use a prepaid Guest Wallet or an Xquik API key for search and timeline reads.
 Media downloads and galleries require account-backed access.
 Read the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) for Tempo USDC setup.
 
-### Prepaid Guest Wallets
+### Prepaid guest wallets
 
 Need accountless REST access outside OpenClaw for tweet search, user search, timelines, or follower reads?
 Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund from USD 10 to USD 250 with no Xquik signup, at USD 0.00015 per credit.
@@ -318,11 +318,11 @@ Official X (Twitter) API pricing charges USD 0.005 per post read, or USD 5.00 pe
 Pay-as-you-go reads on Xquik cost $0.00015 per result (33 times less per post read), with no subscription needed and no free tier on Xquik or marketplaces.
 
 - **Pay-as-you-go.** USD 0.00015 per credit, or USD 0.15 per 1,000 results. The minimum top-up is USD 10 for 66,666 credits, and credits never expire.
-- **Starter plan.** USD 20 per month for 140,000 credits (USD 0.143 per 1,000, saving 4% versus pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
-- **Pro plan.** USD 99 per month for 770,000 credits (USD 0.129 per 1,000, saving 14% versus pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
-- **Business plan.** USD 199 per month for 1,670,000 credits (USD 0.119 per 1,000, saving 20% versus pay-as-you-go). Unused credits carry over and monitor slots are unlimited.
+- **Starter plan.** USD 20 per month for 140,000 credits (USD 0.143 per 1,000). Starter saves 4% versus pay-as-you-go. Unused credits carry over and monitor slots are unlimited.
+- **Pro plan.** USD 99 per month for 770,000 credits (USD 0.129 per 1,000). Pro saves 14% versus pay-as-you-go. Unused credits carry over and monitor slots are unlimited.
+- **Business plan.** USD 199 per month for 1,670,000 credits (USD 0.119 per 1,000). Business saves 20% versus pay-as-you-go. Unused credits carry over and monitor slots are unlimited.
 - **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
-- **Posts and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
+- **Tweets and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, or follow.
 - **Active monitors.** 30 credits per active monitor-hour. 1-second checks, stored events, and signed webhooks are included.
 - **Zero-charge guarantee.** 0 credits on empty, failed, duplicate, or filtered searches.

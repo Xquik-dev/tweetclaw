@@ -86,7 +86,7 @@ describe('check-public-copy', () => {
         CREDITS,
         'per analyzed post.',
       ].join(' '),
-      ['- **Posts and replies.** 30', CREDITS, 'per text post or reply, plus 2', CREDITS, 'per started MB of attached media.'].join(' '),
+      ['- **Tweets and replies.** 30', CREDITS, 'per text post or reply, plus 2', CREDITS, 'per started MB of attached media.'].join(' '),
       ['- **DMs and standard writes.** 10', CREDITS, 'per completed DM, like, repost, bookmark, or follow.'].join(' '),
       ['- **Active monitors.** 30', CREDITS, 'per active monitor-hour.'].join(' '),
       ['- **Zero-charge guarantee.** 0', CREDITS, 'on empty, failed, duplicate, or filtered searches.'].join(' '),

@@ -34,7 +34,7 @@ const APPROVED_README_CREDIT_PHRASES: readonly RegExp[] = [
   /(?<![\d,.-])\*\*Public reads\.\*\* 1 credit per delivered tweet, profile, reply, follower, or trends list\./gu,
   /(?<![\d,.-])X Articles cost 5 credits per call\b(?![/-])/gu,
   /(?<![\d,.-])AI analysis costs 2 credits per analyzed post\b(?![/-])/gu,
-  /(?<![\d,.-])\*\*Posts and replies\.\*\* 30 credits per text post or reply, plus 2 credits per started MB of attached media\b(?![/-])/gu,
+  /(?<![\d,.-])\*\*Tweets and replies\.\*\* 30 credits per text post or reply, plus 2 credits per started MB of attached media\b(?![/-])/gu,
   /(?<![\d,.-])\*\*DMs and standard writes\.\*\* 10 credits per completed DM, like, repost, bookmark, or follow\b(?![/-])/gu,
   /(?<![\d,.-])\*\*Active monitors\.\*\* 30 credits per active monitor-hour\b(?![/-])/gu,
   /(?<![\d,.-])\*\*Zero-charge guarantee\.\*\* 0 credits on empty, failed, duplicate, or filtered searches\b(?![/-])/gu,
