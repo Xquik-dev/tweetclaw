@@ -197,10 +197,10 @@ identical retry.
 
 ## Events
 
-Monitors exist only after explicit creation with a target and event set. The
-plugin polls every 60 seconds for events from user-created monitors. Polling
-does not create monitors, scan targets, or write to X. Disable it with
-`pollingEnabled`.
+Monitors exist only after explicit creation with a target and event set. Xquik
+monitors X server-side, and the plugin polls stored monitor events every 60
+seconds. Polling does not create monitors, scan targets, or write to X. Disable
+it with `pollingEnabled`.
 
 ## Workflow map
 

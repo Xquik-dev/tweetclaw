@@ -184,7 +184,7 @@ Create a hosted checkout after explicit confirmation with a cryptographically ra
 
 ```bash
 idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
-response=$(curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+response=$(curl -fsS -X POST https://xquik.com/api/v1/guest-wallets \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $idempotency_key" \
   -d '{"amount_minor": 1000, "currency": "usd"}')
@@ -282,7 +282,7 @@ These commands answer at once, without the LLM.
 
 ## Monitor X (Twitter) accounts & keyword alerts
 
-With polling on, TweetClaw checks your X (Twitter) monitor every 60 seconds.
+Xquik monitors X (Twitter) server-side. With polling on, TweetClaw polls stored events from your X (Twitter) monitor every 60 seconds.
 Monitor X (Twitter) accounts or monitor X (Twitter) keywords with X (Twitter) monitoring tools.
 Get X (Twitter) keyword alerts, live tweet alerts & signed X (Twitter) webhook delivery.
 Polling delivers new tweet, reply, quote & retweet events.
@@ -300,7 +300,7 @@ TweetClaw keeps every allowed Xquik response field.
 Optional fields stay absent when X (Twitter) omits them.
 Request `next_cursor` while `has_next_page` is true.
 
-Bookmark, like, follow, block, mute & notification state of the fetching account stays private.
+Public responses exclude viewer-only bookmark, like, follow, block, mute, and notification state.
 
 See [Read Data Richness](https://docs.xquik.com/guides/tweet-profile-api-fields) for exact tweet, profile & media fields.
 
@@ -337,9 +337,9 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 ## API coverage
 
 <!-- api-coverage:start (npm run generate-api-contract writes this block) -->
-The live [Xquik OpenAPI spec](https://xquik.com/openapi.json) lists 224 operations. An operation is 1 method on 1 path.
+The live [Xquik OpenAPI spec](https://xquik.com/openapi.json) lists 225 operations. An operation is 1 method on 1 path.
 
-Agents can call 192 of them through `tweetclaw`. TweetClaw leaves out the other 32.
+Agents can call 193 of them through `tweetclaw`. TweetClaw leaves out the other 32.
 
 | Left out | Operations |
 | --- | --- |
@@ -347,7 +347,7 @@ Agents can call 192 of them through `tweetclaw`. TweetClaw leaves out the other 
 | X account connection, guest wallet checkout & support file downloads | 11 |
 | Documentation search outside `/api/v1` | 8 |
 
-21 of the 192 accept MPP. Run `explore` with `mpp` set to `true` to list them.
+21 of the 193 accept MPP. Run `explore` with `mpp` set to `true` to list them.
 <!-- api-coverage:end -->
 
 | Category | Examples | Access |
