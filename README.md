@@ -324,7 +324,7 @@ Pay-as-you-go reads on Xquik cost $0.00015 per result (33 times less per post re
 - **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
 - **Tweets and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, or follow.
-- **Active monitors.** 30 credits per active monitor-hour. 1-second checks, stored events, and signed webhooks are included.
+- **Active monitors.** 30 credits per active monitor-hour. Monitors check every second, and stored events and signed webhooks are included.
 - **Zero-charge guarantee.** 0 credits on empty, failed, duplicate, or filtered searches.
 
 Compare X (Twitter) API cost in [Billing and Pricing](https://docs.xquik.com/guides/billing) for current plans, eligible endpoints, and live prices, or add credits on [billing](https://dashboard.xquik.com/en/billing).
