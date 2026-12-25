@@ -32,6 +32,22 @@ jobs:
     outputs:
       commit: ${{ steps.source.outputs.commit }}
     steps:
+      - name: Verify the deployment reviewer and tag policy
+        if: github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
+        run: |
+          endpoint="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/environments/npm"
+          curl -fsS "$endpoint" | jq -e '
+            .can_admins_bypass == false and
+            .deployment_branch_policy.custom_branch_policies == true and
+            ([.protection_rules[] | select(.type == "required_reviewers") |
+              .reviewers[].reviewer.login] == ["burak-bayir"])
+          '
+          curl -fsS "$endpoint/deployment-branch-policies" | jq -e '
+            .total_count == 1 and
+            .branch_policies[0].type == "tag" and
+            .branch_policies[0].name == "v*"
+          '
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -69,16 +85,11 @@ jobs:
           npm install --global --ignore-scripts npm@12.2.0
           bash bin/check-local --no-status
 
-      - name: Pack the plugin and preview both ClawHub uploads
+      - name: Pack the plugin
         run: |
           mkdir "$RUNNER_TEMP/release"
           npm pack --pack-destination "$RUNNER_TEMP/release"
           git diff --exit-code HEAD
-          npm install --global --ignore-scripts clawhub@0.28.0
-          clawhub package publish "$RUNNER_TEMP"/release/*.tgz --family code-plugin \
-            --source-repo "$GITHUB_REPOSITORY" --source-commit "$(git rev-parse HEAD)" --source-ref "$GITHUB_REF" --dry-run
-          clawhub skill publish skills/tweetclaw --owner xquik --slug tweetclaw \
-            --name TweetClaw --version "$(jq -er .version package.json)" --dry-run
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -90,7 +101,7 @@ jobs:
   publish-npm:
     needs: build
     environment: npm
-    if: github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
+    if: github.repository == 'Xquik-dev/tweetclaw' && github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -101,6 +112,9 @@ jobs:
         with:
           node-version: "24.24.0"
           package-manager-cache: false
+
+      - name: Pin the release npm CLI
+        run: npm install --global --ignore-scripts npm@12.2.3
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -125,13 +139,13 @@ jobs:
               digest=$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)
               jq -e --arg integrity "sha512-$digest" '.dist.integrity == $integrity' "$RUNNER_TEMP/npm.json"
               ;;
-            404) npm publish "./$archive" --ignore-scripts --provenance --access public ;;
+            404) env -u NODE_AUTH_TOKEN -u NPM_TOKEN npm publish "./$archive" --ignore-scripts --provenance --access public ;;
             *) echo "::error::npm returned HTTP $status"; exit 1 ;;
           esac
 
   publish-clawhub:
     needs: [build, publish-npm]
-    if: github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
+    if: github.repository == 'Xquik-dev/tweetclaw' && github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions: {}
@@ -173,6 +187,10 @@ jobs:
 
           version="${GITHUB_REF_NAME#v}"
           source=(--source-repo "$GITHUB_REPOSITORY" --source-commit "$COMMIT" --source-ref "$GITHUB_REF")
+          clawhub package publish "xquik-tweetclaw-$version.tgz" --family code-plugin \
+            "${source[@]}" --dry-run
+          clawhub skill publish skills/tweetclaw --owner xquik --slug tweetclaw \
+            --name TweetClaw --version "$version" --dry-run
           package=$(curl -fsS "$CLAWHUB_REGISTRY/api/v1/packages/%40xquik%2Ftweetclaw" | jq -er .package.latestVersion)
           if [[ "$package" != "$version" ]]; then
             clawhub package publish "xquik-tweetclaw-$version.tgz" --family code-plugin \
