@@ -59,13 +59,14 @@ Confirm the artifact contains `dist/`, `openclaw.plugin.json`, and
 ## Publish
 
 Configure the npm trusted publisher for `@xquik/tweetclaw`. Use
-`Xquik-dev/tweetclaw`, `release.yml` and the protected `npm` environment.
+`Xquik-dev/tweetclaw`, `publish.yml` and the protected `npm` environment.
 Allow direct publishing. The ClawHub skill uses `CLAWHUB_TOKEN`.
 
 Merge the version change to `master` and push the matching `v<version>` tag.
-The workflow builds the plugin and previews the ClawHub uploads. After the
+The workflow builds and packs the plugin. After the
 required reviewer approves the `npm` deployment, the workflow publishes the
-archive to npm with provenance, then publishes the ClawHub plugin and skill.
+archive to npm with provenance, then previews and publishes the ClawHub plugin
+and skill.
 
 To run `workflow_dispatch`, select the version tag. Leave `dry_run` on to
 preview the release or clear it to request approval for publishing.
