@@ -80,7 +80,9 @@ describe('check-public-copy', () => {
       [
         '- **Public reads.** 1',
         CREDIT,
-        'per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5',
+        'per delivered tweet, profile, reply, or follower. Live trend reads cost 1',
+        CREDIT,
+        'per request, however many trends they return. X Articles cost 5',
         CREDITS,
         'per call, and AI analysis costs 2',
         CREDITS,

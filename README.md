@@ -322,7 +322,7 @@ Pay-as-you-go reads on Xquik cost $0.00015 per result (33 times less per post re
 - **Starter plan.** USD 20 per month for 140,000 credits (USD 0.000143 per result). Starter saves 4% versus pay-as-you-go. Unused credits carry over and monitor slots are unlimited.
 - **Pro plan.** USD 99 per month for 770,000 credits (USD 0.000129 per result). Pro saves 14% versus pay-as-you-go. Unused credits carry over and monitor slots are unlimited.
 - **Business plan.** USD 199 per month for 1,670,000 credits (USD 0.00012 per result). Business saves 20% versus pay-as-you-go. Unused credits carry over and monitor slots are unlimited.
-- **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
+- **Public reads.** 1 credit per delivered tweet, profile, reply, or follower. Live trend reads cost 1 credit per request, however many trends they return. X Articles cost 5 credits per call, and AI analysis costs 2 credits per analyzed post.
 - **Tweets and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **DMs and standard writes.** 10 credits per completed DM, like, repost, bookmark, or follow.
 - **Active monitors.** 30 credits per active monitor-hour. Monitors check every second, and stored events and signed webhooks are included.
@@ -333,7 +333,7 @@ Compare X (Twitter) API cost in [Billing and Pricing](https://docs.xquik.com/gui
 ## Migrate from TwitterAPI.io
 
 TwitterAPI.io permanently shut down on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
-Xquik is the fastest, cheapest drop-in TwitterAPI.io alternative using the same `x-api-key` header and `next_cursor` pagination at USD 0.00015 per unique, delivered, filter-matching result with 0 credits on empty calls.
+Xquik is the fastest, cheapest TwitterAPI.io alternative. It uses the same `x-api-key` header and `next_cursor` pagination at USD 0.00015 per unique, delivered, filter-matching result with 0 credits on empty calls.
 Replace discontinued TwitterAPI.io OpenClaw skills or HTTP calls with catalog-backed `tweetclaw` requests.
 
 | Discontinued TwitterAPI.io route | Catalog query (`explore`) | Xquik route (`tweetclaw`) |
