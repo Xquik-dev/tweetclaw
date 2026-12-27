@@ -194,7 +194,8 @@ jobs:
           package=$(curl -fsS "$CLAWHUB_REGISTRY/api/v1/packages/%40xquik%2Ftweetclaw" | jq -er .package.latestVersion)
           if [[ "$package" != "$version" ]]; then
             clawhub package publish "xquik-tweetclaw-$version.tgz" --family code-plugin \
-              "${source[@]}" --wait --json
+              "${source[@]}" --manual-override-reason "GitHub Actions ${GITHUB_EVENT_NAME} publish via CLAWHUB_TOKEN" \
+              --wait --json
           fi
 
           skill=$(curl -fsS "$CLAWHUB_REGISTRY/api/v1/skills/tweetclaw" | jq -er .latestVersion.version)

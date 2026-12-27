@@ -2,6 +2,17 @@
 
 All notable public changes appear in this file.
 
+## [1.11.1] - 2026-12-27
+
+### Security
+
+- Block webhook creation, updates, and deletion in the catalog policy and request layer, and redact webhook signing secrets in tool output (#183). Agents can now call 190 of the 225 operations in the live Xquik OpenAPI spec.
+
+### Changed
+
+- Refresh the bundled API catalog to match the current Xquik OpenAPI spec while keeping webhook lifecycle exclusions active.
+- Pass `--manual-override-reason` with the GitHub Actions event name and `CLAWHUB_TOKEN` source in the ClawHub package publish step.
+
 ## [1.11.0] - 2026-12-22
 
 ### Added
