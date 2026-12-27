@@ -70,7 +70,7 @@ openclaw config set plugins.entries.tweetclaw.config.baseUrl "https://xquik.com"
 Use TweetClaw only for user-authorized X (Twitter) workflows.
 
 Ask for explicit confirmation before writes, private reads, paid calls, or recurring jobs.
-That covers posts, replies, deletes, likes, retweets, follows, DMs, monitors, and webhooks.
+That covers posts, replies, deletes, likes, retweets, follows, DMs, monitors, and webhook reads.
 
 Before any write, show the account, target, final text, media, and action.
 Do not add links, mentions, hashtags, claims, or media the user did not request.
@@ -104,7 +104,7 @@ The README counts the agent-callable endpoints. They span these areas.
 - Extraction jobs, exports, and giveaway draws
 - Authenticated media upload, media download, and gallery links
 - AI analysis of posts
-- Monitors, events, and webhooks
+- Monitors, events, and webhook reads (create, edit, or delete webhooks in the Xquik dashboard or REST API)
 - X (Twitter) search, tweets, users, timelines, articles, trends, lists, communities, and Spaces
 - Jobs, bookmarks, notifications, and DMs
 - Connected X (Twitter) accounts

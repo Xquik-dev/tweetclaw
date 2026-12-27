@@ -37,6 +37,9 @@ const REFUSED_ROUTES = [
   ['POST', '/api/v1/guest-wallets'],
   ['POST', '/api/v1/guest-wallets/topups'],
   ['GET', '/api/v1/guest-wallets/status'],
+  ['POST', '/api/v1/webhooks'],
+  ['PATCH', '/api/v1/webhooks/42'],
+  ['DELETE', '/api/v1/webhooks/42'],
   ['POST', '/api/v1/x/accounts'],
   ['DELETE', '/api/v1/x/accounts/account_1'],
   ['POST', '/api/v1/x/accounts/account_1/reauth'],
@@ -220,6 +223,20 @@ describe('tweetclaw tool refusals', () => {
 });
 
 describe('tweetclaw tool requests', () => {
+  it.each([
+    ['GET', '/api/v1/webhooks'],
+    ['GET', '/api/v1/webhooks/42/deliveries'],
+    ['POST', '/api/v1/webhooks/telegram'],
+    ['POST', '/api/v1/webhooks/42/replay'],
+    ['POST', '/api/v1/webhooks/42/resume'],
+    ['POST', '/api/v1/webhooks/42/test'],
+  ])('asks for approval and sends %s %s', async (method, path) => {
+    expect.assertions(2);
+    const outcome = await callTool({ method, path });
+    expect(outcome.approval).toBe(true);
+    expect(outcome.sent).toStrictEqual([{ method, redirect: 'manual', url: `https://xquik.com${path}` }]);
+  });
+
   it.each([
     ['GET', '/api/v1/account', 'https://xquik.com/api/v1/account'],
     ['get', '/api/v1/account/', 'https://xquik.com/api/v1/account'],

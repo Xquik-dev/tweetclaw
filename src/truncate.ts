@@ -14,15 +14,11 @@ function truncateText(text: string): string {
   return `${text.slice(0, MAX_RESPONSE_CHARS)}\n\n--- RESPONSE TRUNCATED ---\nEstimated size: ${formatted} tokens. Limit: ${MAX_TOKENS.toLocaleString('en-US')}. Narrow the query or filters.`;
 }
 
-function stringifyContent(content: unknown): string {
+function truncateResponse(content: unknown, replacer?: (key: string, value: unknown) => unknown): string {
   if (typeof content === 'string') {
-    return content;
+    return truncateText(content);
   }
-  return content === undefined ? 'undefined' : JSON.stringify(content, undefined, 2);
-}
-
-function truncateResponse(content: unknown): string {
-  return truncateText(stringifyContent(content));
+  return content === undefined ? 'undefined' : truncateText(JSON.stringify(content, replacer, 2));
 }
 
 export { truncateResponse, truncateText };

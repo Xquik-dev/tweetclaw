@@ -143,7 +143,7 @@ Summarize job IDs, limits, and next steps without dumping unrelated private data
 
 ## Monitors & webhooks
 
-Monitors and webhooks are recurring workflows.
+Monitors are recurring workflows. Use TweetClaw to inspect webhook configs and deliveries, and use the Xquik dashboard or REST API to create, update, or delete webhooks.
 Before creating one, confirm the target, event types, destination, and stop condition.
 
 Polling only surfaces events for monitors you created.
