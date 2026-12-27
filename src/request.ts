@@ -92,18 +92,31 @@ function buildFetchUrl(baseUrl: string, path: string, query?: Readonly<Record<st
   return url.toString();
 }
 
-const REFUSED_PATH_FAMILIES: ReadonlyArray<{ readonly path: string; readonly readable?: true }> = [
+type Operation = Pick<EndpointInfo, 'method' | 'path'>;
+
+const REFUSED_PATH_FAMILIES: ReadonlyArray<{ readonly path: string; readonly allowed?: readonly Operation[] }> = [
   { path: '/api/v1/api-keys' },
-  { path: '/api/v1/credits', readable: true },
+  { path: '/api/v1/credits', allowed: [{ method: 'GET', path: '/api/v1/credits' }] },
   { path: '/api/v1/guest-wallets' },
   { path: '/api/v1/subscribe' },
   { path: '/api/v1/support/attachments' },
+  {
+    path: '/api/v1/webhooks',
+    allowed: [
+      { method: 'GET', path: '/api/v1/webhooks' },
+      { method: 'GET', path: '/api/v1/webhooks/:id/deliveries' },
+      { method: 'POST', path: '/api/v1/webhooks/telegram' },
+      { method: 'POST', path: '/api/v1/webhooks/:id/replay' },
+      { method: 'POST', path: '/api/v1/webhooks/:id/resume' },
+      { method: 'POST', path: '/api/v1/webhooks/:id/test' },
+    ],
+  },
   { path: '/api/v1/x/account-connection-attempts' },
   { path: '/api/v1/x/account-connection-challenges' },
   { path: '/api/v1/x/account-connection-links' },
 ];
 
-const SESSION_ONLY_REFUSALS: ReadonlyArray<{ readonly method: string; readonly path: string }> = [
+const SESSION_ONLY_REFUSALS: readonly Operation[] = [
   { method: 'GET', path: '/api/v1/api-keys' },
   { method: 'POST', path: '/api/v1/api-keys' },
   { method: 'DELETE', path: '/api/v1/api-keys/:id' },
@@ -116,23 +129,21 @@ const SESSION_ONLY_REFUSALS: ReadonlyArray<{ readonly method: string; readonly p
   { method: 'POST', path: '/api/v1/x/accounts/bulk-retry' },
 ];
 
-function isInRefusedFamily(method: string, path: string): boolean {
-  const target = canonicalPath(path);
-  return REFUSED_PATH_FAMILIES.some((family) =>
-    target === family.path
-      ? !(family.readable === true && method === 'GET')
-      : target.startsWith(`${family.path}/`));
-}
-
-function isSessionOnly(method: string, path: string): boolean {
-  return SESSION_ONLY_REFUSALS.some(
+function matchesOperation(operations: readonly Operation[], method: string, path: string): boolean {
+  return operations.some(
     (operation) => operation.method === method && matchesEndpointPath(operation.path, path),
   );
 }
 
+function isInRefusedFamily(method: string, path: string): boolean {
+  return REFUSED_PATH_FAMILIES.some((family) =>
+    (path === family.path || path.startsWith(`${family.path}/`))
+      && !matchesOperation(family.allowed ?? [], method, path));
+}
+
 function isStaticallyRefused(method: string, path: string): boolean {
   const upperMethod = method.toUpperCase();
-  return isInRefusedFamily(upperMethod, path) || isSessionOnly(upperMethod, path);
+  return isInRefusedFamily(upperMethod, path) || matchesOperation(SESSION_ONLY_REFUSALS, upperMethod, path);
 }
 
 type Verdict = { readonly endpoint: EndpointInfo } | { readonly refusal: string };

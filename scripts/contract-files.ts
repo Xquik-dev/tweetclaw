@@ -123,7 +123,7 @@ function renderCoverage(counts: ContractCounts): string {
     "| Left out | Operations |",
     "| --- | --- |",
     ...coverageRow("API keys, checkout & X account connection, which stay in the dashboard", counts.agentProhibited),
-    ...coverageRow("X account connection, guest wallet checkout & support file downloads", counts.excluded),
+    ...coverageRow("X account connection, guest wallet checkout, webhook lifecycle mutations & support file downloads", counts.excluded),
     ...coverageRow("Documentation search outside `/api/v1`", counts.outsideApiV1),
     "",
     `${String(counts.mpp)} of the ${String(counts.callable)} accept MPP. Run \`explore\` with \`mpp\` set to \`true\` to list them.`,

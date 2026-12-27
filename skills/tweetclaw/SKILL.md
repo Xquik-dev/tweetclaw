@@ -136,7 +136,7 @@ npm i mppx@0.22.4 viem@2.57.19
 - Posts, replies, deletes, likes, retweets, follows, and DMs
 - Profile, avatar, banner, community, and media changes
 - Follower, reply, community, list, or Space exports
-- Giveaway draws, account or keyword monitors, events, and webhooks
+- Giveaway draws, account or keyword monitors, events, and webhook reads (manage webhook creation or changes in the Xquik dashboard or REST API)
 - Drafting, refining, scoring, and writing-style analysis
 - X (Twitter) trends, articles, bookmarks, notifications, and credit status
 - Lists, Spaces, broadcasts, jobs, and post analysis

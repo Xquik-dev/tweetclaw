@@ -234,7 +234,8 @@ Can your agent see the skill but not call TweetClaw tools?
 Add `explore` and `tweetclaw` to `tools.alsoAllow`.
 
 OpenClaw shows an approval prompt before each write-like `tweetclaw` call.
-Review the request before you approve a post, DM, monitor, extraction, or webhook.
+Review the request before you approve a post, DM, monitor, extraction, or webhook read.
+Create, update, or delete webhooks in the Xquik dashboard or through direct REST API calls so one-time webhook signing secrets stay out of agent context.
 
 ## Create a support ticket
 
@@ -354,15 +355,15 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 <!-- api-coverage:start (npm run generate-api-contract writes this block) -->
 The live [Xquik OpenAPI spec](https://xquik.com/openapi.json) lists 225 operations. An operation is 1 method on 1 path.
 
-Agents can call 193 of them through `tweetclaw`. TweetClaw leaves out the other 32.
+Agents can call 190 of them through `tweetclaw`. TweetClaw leaves out the other 35.
 
 | Left out | Operations |
 | --- | --- |
 | API keys, checkout & X account connection, which stay in the dashboard | 13 |
-| X account connection, guest wallet checkout & support file downloads | 11 |
+| X account connection, guest wallet checkout, webhook lifecycle mutations & support file downloads | 14 |
 | Documentation search outside `/api/v1` | 8 |
 
-21 of the 193 accept MPP. Run `explore` with `mpp` set to `true` to list them.
+21 of the 190 accept MPP. Run `explore` with `mpp` set to `true` to list them.
 <!-- api-coverage:end -->
 
 | Category | Examples | Access |
@@ -373,7 +374,7 @@ Agents can call 193 of them through `tweetclaw`. TweetClaw leaves out the other 
 | Credits | Check balance | Account-backed |
 | Extraction | Extraction tools, giveaway draws, exports | Account-backed |
 | Media | Authenticated media download, gallery links | Account-backed |
-| Monitoring | Create monitors, view events, manage webhooks, Telegram links | Account-backed |
+| Monitoring | Create monitors, view events, inspect webhooks, Telegram links | Account-backed |
 | X (Twitter) | Search, lookups, timelines, articles, trends, lists, communities, Spaces, jobs | Account-backed or MPP where eligible |
 | X (Twitter) accounts | List connected account handles for explicit user-selected actions | Account-backed |
 | X (Twitter) write | Post, reply, like, retweet, follow, remove follower, DM, upload media, profile, communities | Account-backed with approval |

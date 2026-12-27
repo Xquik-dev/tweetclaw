@@ -31,7 +31,7 @@ TweetClaw registers 2 OpenClaw tools.
 - `tweetclaw` calls catalog-listed Xquik API endpoints live.
 
 `tweetclaw` is optional.
-It runs paid reads, private reads, writes, extractions, monitors, webhooks, and uploads.
+It runs paid reads, private reads, writes, extractions, monitors, webhook reads, and uploads.
 
 ## Install & visibility
 
@@ -92,7 +92,7 @@ Use the dashboard for account administration, billing & API key management.
 ## Approval rules
 
 Ask for approval before writes, paid calls, private reads, bulk runs, or monitors.
-That covers posts, replies, deletes, likes, retweets, follows, DMs, uploads, and webhooks.
+That covers posts, replies, deletes, likes, retweets, follows, DMs, uploads, and webhook reads. Create, update, or delete webhooks in the Xquik dashboard or REST API so signing secrets never enter agent context.
 
 Before any write, show the account, target, final text, media, and action.
 Do not add links, mentions, hashtags, claims, or media the user did not request.
