@@ -210,6 +210,19 @@ describe('explore over the generated catalog', () => {
     expect(explore({ limit: 100, method, path })).toStrictEqual([]);
   });
 
+  it('omits webhook creation, edits and deletion from discovery', () => {
+    expect.assertions(1);
+    const webhooks = explore({ path: '/api/v1/webhooks' });
+    expect(webhooks.map(({ method, path }) => `${method} ${path}`).toSorted()).toStrictEqual([
+      'GET /api/v1/webhooks',
+      'GET /api/v1/webhooks/:id/deliveries',
+      'POST /api/v1/webhooks/:id/replay',
+      'POST /api/v1/webhooks/:id/resume',
+      'POST /api/v1/webhooks/:id/test',
+      'POST /api/v1/webhooks/telegram',
+    ]);
+  });
+
   it('lists the event stream and hides documentation search', () => {
     expect.assertions(2);
     const paths = specEndpoints.map((endpoint) => endpoint.path);

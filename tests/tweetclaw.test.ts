@@ -88,6 +88,41 @@ describe('handleTweetclaw', () => {
     expect(result.content[0]?.text).toContain('not in the TweetClaw catalog');
   });
 
+  it('refuses webhook creation before fetching a signing secret', async () => {
+    expect.assertions(3);
+    const body = { eventTypes: ['tweet.new'], url: 'https://example.com/webhook' };
+    const fetchFunction = vi.fn(createMockFetch({ ...body, id: '42', secret: 'example-secret' }, 201));
+    const result = await handleTweetclaw({
+      baseUrl: 'https://tweetclaw.invalid',
+      credential: 'xq_test',
+      fetchFunction,
+      params: { body, method: 'POST', path: '/api/v1/webhooks' },
+    });
+    expect(fetchFunction).not.toHaveBeenCalled();
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).not.toContain('example-secret');
+  });
+
+  it('redacts signing secrets before truncating a successful response', async () => {
+    expect.assertions(2);
+    const result = await handleTweetclaw({
+      baseUrl: 'https://tweetclaw.invalid',
+      credential: 'xq_test',
+      fetchFunction: createMockFetch({
+        secret: 'x'.repeat(30_000),
+        webhooks: [{ id: '42', signingSecret: 'one', webhook_secret: 'two', WebhookSigningSecret: 'three' }],
+        text: 'Keep the word secret in ordinary text.',
+      }),
+      params: { path: '/api/v1/webhooks' },
+    });
+    expect(result.isError).toBeUndefined();
+    expect(JSON.parse(result.content[0]?.text ?? '')).toStrictEqual({
+      secret: '[REDACTED]',
+      webhooks: [{ id: '42', signingSecret: '[REDACTED]', webhook_secret: '[REDACTED]', WebhookSigningSecret: '[REDACTED]' }],
+      text: 'Keep the word secret in ordinary text.',
+    });
+  });
+
   it('truncates large responses', async () => {
     expect.assertions(1);
     const result = await handleTweetclaw({

@@ -83,6 +83,8 @@ const POLICY_PATHS: JsonObject = {
   '/api/v1/support/tickets': { get: stub('Support'), post: stub('Support') },
   '/api/v1/support/tickets/{id}': { get: stub('Support'), patch: stub('Support') },
   '/api/v1/support/tickets/{id}/messages': { post: stub('Support') },
+  '/api/v1/webhooks': { post: stub('Webhooks') },
+  '/api/v1/webhooks/{id}': { delete: stub('Webhooks'), patch: stub('Webhooks') },
   '/api/v1/x/account-connection-attempts/{id}': { get: stub('X Accounts') },
   '/api/v1/x/accounts/bulk-retry': { post: stub('X Accounts') },
   '/api/v1/x/accounts/{id}': { delete: stub('X Accounts'), get: stub('X Accounts') },
@@ -255,14 +257,14 @@ const FIXTURE_SPEC: JsonObject = {
 
 const EXPECTED_COVERAGE = [
   '<!-- api-coverage:start (npm run generate-api-contract writes this block) -->',
-  'The live [Xquik OpenAPI spec](https://xquik.com/openapi.json) lists 31 operations. An operation is 1 method on 1 path.',
+  'The live [Xquik OpenAPI spec](https://xquik.com/openapi.json) lists 34 operations. An operation is 1 method on 1 path.',
   '',
-  'Agents can call 22 of them through `tweetclaw`. TweetClaw leaves out the other 9.',
+  'Agents can call 22 of them through `tweetclaw`. TweetClaw leaves out the other 12.',
   '',
   '| Left out | Operations |',
   '| --- | --- |',
   '| API keys, checkout & X account connection, which stay in the dashboard | 7 |',
-  '| X account connection, guest wallet checkout & support file downloads | 1 |',
+  '| X account connection, guest wallet checkout, webhook lifecycle mutations & support file downloads | 4 |',
   '| Documentation search outside `/api/v1` | 1 |',
   '',
   '2 of the 22 accept MPP. Run `explore` with `mpp` set to `true` to list them.',
@@ -351,7 +353,7 @@ describe('generate-api-contract', () => {
         'generate-api-contract: the spec does not publish GET /api/v1/x/account-connection-links/{id}. It stays excluded.',
         'generate-api-contract: the spec does not publish DELETE /api/v1/x/account-connection-links/{id}. It stays excluded.',
         'generate-api-contract: the spec does not publish GET /api/v1/support/attachments/{id}. It stays excluded.',
-        'generate-api-contract: wrote the catalog. 22 of 31 spec operations are agent-callable.',
+        'generate-api-contract: wrote the catalog. 22 of 34 spec operations are agent-callable.',
         '',
       ].join('\n'),
     });
@@ -359,10 +361,10 @@ describe('generate-api-contract', () => {
       callable: 22,
       cataloged: 29,
       agentProhibited: 7,
-      excluded: 1,
+      excluded: 4,
       mpp: 2,
       outsideApiV1: 1,
-      specOperations: 31,
+      specOperations: 34,
     });
     expect([...contract.operations.keys()]).not.toStrictEqual(
       expect.arrayContaining(['GET /ask', 'POST /api/v1/x/accounts']),
@@ -374,6 +376,9 @@ describe('generate-api-contract', () => {
       expect.arrayContaining([{ method: 'GET', path: '/api/v1/events/stream' }]),
     );
     expect(contract.blockedOperations).toStrictEqual(expect.arrayContaining([
+      { method: 'POST', path: '/api/v1/webhooks' },
+      { method: 'PATCH', path: '/api/v1/webhooks/:id' },
+      { method: 'DELETE', path: '/api/v1/webhooks/:id' },
       { method: 'POST', path: '/api/v1/x/accounts' },
       { method: 'POST', path: '/api/v1/x/accounts/:id/reauth' },
     ]));
@@ -493,7 +498,7 @@ describe('generate-api-contract', () => {
     generate();
     const check = generate('--check');
     expect(check.status).toBe(0);
-    expect(check.stdout).toContain('the catalog matches the spec. 22 of 31 spec operations are agent-callable.');
+    expect(check.stdout).toContain('the catalog matches the spec. 22 of 34 spec operations are agent-callable.');
   });
 
   it('fails the check and names each operation the spec added, changed, or dropped', () => {
@@ -541,7 +546,7 @@ describe('generate-api-contract', () => {
   it('fails the check when someone edits the README block by hand', () => {
     expect.assertions(2);
     generate();
-    writeReadme(readReadme().replace('lists 31 operations', 'lists 33 operations'));
+    writeReadme(readReadme().replace('lists 34 operations', 'lists 33 operations'));
     const check = generate('--check');
     expect(check.status).toBe(1);
     expect(check.stderr).toContain('the README coverage block differs');
