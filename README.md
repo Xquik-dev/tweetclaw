@@ -67,7 +67,7 @@ Next, read the [TweetClaw guide](https://docs.xquik.com/guides/tweetclaw) or the
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13730/badge)](https://www.bestpractices.dev/projects/13730)
 
 - 15,000+ downloads of @xquik/tweetclaw on npm ([source](https://www.npmjs.com/package/@xquik/tweetclaw)) <!-- trust:npm-xquik-tweetclaw 15476 -->
-- 3,300+ downloads of tweetclaw on ClawHub ([source](https://clawhub.ai/xquik/skills/tweetclaw)) <!-- trust:clawhub-tweetclaw 3309 -->
+- 3,300+ downloads of tweetclaw on ClawHub ([source](https://clawhub.ai/xquik/skills/tweetclaw)) <!-- trust:clawhub-tweetclaw 3310 -->
 - 97 installs of this repo's Skills on skills.sh ([source](https://www.skills.sh/xquik-dev/tweetclaw)) <!-- trust:skills-tweetclaw 97 -->
 - This repo meets the OpenSSF Best Practices passing criteria ([source](https://www.bestpractices.dev/projects/13730)) <!-- trust:openssf-tweetclaw 1 -->
 
