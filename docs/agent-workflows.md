@@ -67,7 +67,7 @@ Find MPP-eligible read endpoints.
 
 ## Read workflow
 
-Use this pattern for public X (Twitter) reads on Xquik's infrastructure.
+Use this pattern for public X (Twitter) reads.
 It covers tweet lookup, X (Twitter) search, user lookup, articles, trends, communities, and lists.
 
 ```json
