@@ -20,8 +20,8 @@ Xquik is an independent third-party service. Not affiliated with X Corp. "Twitte
 | OpenClaw compatibility floor | `2026.7.1` |
 | Standard rate limits | 500 reads/s, 6,000 changes/min, 120 X (Twitter) actions/min |
 
-Public reads and search run on Xquik's own infrastructure with an Xquik API key.
-Connected X accounts serve only posting and write actions after explicit user approval.
+Public reads need no X developer account and no connected X account.
+Posting and other writes need a connected X account. Write actions run only after explicit user approval.
 
 ## Tools
 
