@@ -90,7 +90,13 @@ describe('check-public-copy', () => {
       ].join(' '),
       ['- **Tweets and replies.** 30', CREDITS, 'per text post or reply, plus 2', CREDITS, 'per started MB of attached media.'].join(' '),
       ['- **DMs and standard writes.** 10', CREDITS, 'per completed DM, like, repost, bookmark, or follow.'].join(' '),
-      ['- **Active monitors.** 30', CREDITS, 'per active monitor-hour.'].join(' '),
+      [
+        '- **Active monitors.** 40',
+        CREDITS,
+        'per active monitor-hour for account and post monitors, and 60',
+        CREDITS,
+        'per active monitor-hour for keyword monitors.',
+      ].join(' '),
       ['- **Zero-charge guarantee.** 0', CREDITS, 'on empty, failed, duplicate, or filtered searches.'].join(' '),
       ['Xquik runs at USD 0.00015 per unique, delivered, filter-matching result with 0', CREDITS, 'on empty calls.'].join(' '),
     ].join('\n');

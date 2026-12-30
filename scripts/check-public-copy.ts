@@ -37,7 +37,7 @@ const APPROVED_README_CREDIT_PHRASES: readonly RegExp[] = [
   /(?<![\d,.-])AI analysis costs 2 credits per analyzed post\b(?![/-])/gu,
   /(?<![\d,.-])\*\*Tweets and replies\.\*\* 30 credits per text post or reply, plus 2 credits per started MB of attached media\b(?![/-])/gu,
   /(?<![\d,.-])\*\*DMs and standard writes\.\*\* 10 credits per completed DM, like, repost, bookmark, or follow\b(?![/-])/gu,
-  /(?<![\d,.-])\*\*Active monitors\.\*\* 30 credits per active monitor-hour\b(?![/-])/gu,
+  /(?<![\d,.-])\*\*Active monitors\.\*\* 40 credits per active monitor-hour for account and post monitors, and 60 credits per active monitor-hour for keyword monitors\b(?![/-])/gu,
   /(?<![\d,.-])\*\*Zero-charge guarantee\.\*\* 0 credits on empty, failed, duplicate, or filtered searches\b(?![/-])/gu,
   /(?<![\d,.-])at USD 0\.00015 per unique, delivered, filter-matching result with 0 credits on empty calls\b(?![/-])/gu,
 ];
