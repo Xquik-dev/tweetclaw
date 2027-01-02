@@ -297,10 +297,7 @@ async function readResponse(response: Response, options?: Readonly<RequestOption
 
 function shouldRetryResponse(response: Response): boolean {
   const header = response.headers.get(SHOULD_RETRY_HEADER)?.toLowerCase();
-  if (header === 'true') {
-    return true;
-  }
-  return header === 'false' ? false : RETRYABLE_STATUSES.has(response.status);
+  return header === 'true' || (header !== 'false' && RETRYABLE_STATUSES.has(response.status));
 }
 
 function parseRetryAfterMs(response: Response | undefined): number | undefined {
@@ -309,10 +306,9 @@ function parseRetryAfterMs(response: Response | undefined): number | undefined {
     return undefined;
   }
   const seconds = Number(header);
-  if (!Number.isFinite(seconds) || seconds < ZERO_MS) {
-    return undefined;
-  }
-  return Math.min(seconds * MS_PER_SECOND, MAX_RETRY_DELAY_MS);
+  return Number.isFinite(seconds) && seconds >= ZERO_MS
+    ? Math.min(seconds * MS_PER_SECOND, MAX_RETRY_DELAY_MS)
+    : undefined;
 }
 
 function retryDelayMs(response: Response | undefined, attempt: number): number {
