@@ -15,7 +15,7 @@ Use "explore" first. Then provide these fields.
 - method is GET, POST, PATCH, PUT, or DELETE
 - query holds the query parameters as an object
 - body holds the JSON request body
-- idempotencyKey is a unique key that X write actions require
+- idempotencyKey is optional. TweetClaw generates one UUID v4 per write and reuses it on retries.
 - pageBudgetMs sets X-Xquik-Page-Budget-Ms for reads that list this header
 - lastEventId resumes GET /api/v1/events/stream after the lastEventId it returned
 

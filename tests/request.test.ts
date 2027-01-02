@@ -98,12 +98,18 @@ describe('createProxiedRequest', () => {
     expect(result).toStrictEqual({ email: 'test@example.com' });
   });
 
-  it('sends POST with body and content-type', async () => {
-    expect.assertions(3);
+  it('sends POST with body, content-type, and auto-generated UUID v4 Idempotency-Key', async () => {
+    expect.assertions(4);
+    const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
     const mockFetch: typeof fetch = async (_input, init) => {
+      const headers = init?.headers as Readonly<Record<string, string>> | undefined;
       expect(init?.method).toBe('POST');
       expect(init?.body).toBe(JSON.stringify({ text: 'hello' }));
-      expect(init?.headers).toStrictEqual({
+      expect(headers?.['Idempotency-Key']).toMatch(uuidV4);
+      expect({
+        'content-type': headers?.['content-type'],
+        'x-api-key': headers?.['x-api-key'],
+      }).toStrictEqual({
         'content-type': 'application/json',
         'x-api-key': 'xq_test',
       });
@@ -111,6 +117,102 @@ describe('createProxiedRequest', () => {
     };
     const request = createProxiedRequest('https://xquik.com', 'xq_test', mockFetch);
     await request('/api/v1/x/tweets', { body: { text: 'hello' }, method: 'POST' });
+  });
+
+  it('reuses one Idempotency-Key across network and 503 retries so one tweet is created', async () => {
+    expect.assertions(5);
+    const seenKeys: string[] = [];
+    const created = new Map<string, { readonly id: string }>();
+    let attempt = 0;
+    const mockFetch: typeof fetch = async (_input, init) => {
+      attempt += 1;
+      const headers = init?.headers as Readonly<Record<string, string>>;
+      const key = headers['Idempotency-Key'] ?? '';
+      seenKeys.push(key);
+      if (attempt === 1) {
+        throw new TypeError('connection reset');
+      }
+      if (attempt === 2) {
+        created.set(key, { id: `tw_${String(created.size + 1)}` });
+        return new Response(JSON.stringify({ error: 'service_unavailable' }), {
+          headers: { 'retry-after': '0' },
+          status: 503,
+        });
+      }
+      const existing = created.get(key) ?? { id: `tw_${String(created.size + 1)}` };
+      created.set(key, existing);
+      return new Response(JSON.stringify(existing), { status: 200 });
+    };
+    const request = createProxiedRequest('https://xquik.com', 'xq_test', mockFetch);
+    const result = await request('/api/v1/x/tweets', { body: { text: 'hello' }, method: 'POST' });
+    expect(result).toStrictEqual({ id: 'tw_1' });
+    expect(seenKeys).toHaveLength(3);
+    expect(new Set(seenKeys).size).toBe(1);
+    expect(created.size).toBe(1);
+    expect(seenKeys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u);
+  });
+
+  it('honors x-should-retry true and stops on x-should-retry false', async () => {
+    expect.assertions(4);
+    const retryKeys: string[] = [];
+    const retryFetch: typeof fetch = async (_input, init) => {
+      const headers = init?.headers as Readonly<Record<string, string>>;
+      retryKeys.push(headers['Idempotency-Key'] ?? '');
+      if (retryKeys.length === 1) {
+        return new Response(JSON.stringify({ error: 'idempotency_in_progress' }), {
+          headers: { 'retry-after': 'invalid', 'x-should-retry': 'true' },
+          status: 409,
+        });
+      }
+      return new Response(JSON.stringify({ id: 'tw_1' }), { status: 200 });
+    };
+    const retrying = createProxiedRequest('https://xquik.com', 'xq_test', retryFetch);
+    await expect(retrying('/api/v1/x/tweets', { body: { text: 'hi' }, method: 'POST' }))
+      .resolves.toStrictEqual({ id: 'tw_1' });
+    expect(retryKeys).toStrictEqual([retryKeys[0], retryKeys[0]]);
+
+    let conflictAttempts = 0;
+    const stopFetch: typeof fetch = async () => {
+      conflictAttempts += 1;
+      return new Response(JSON.stringify({ error: 'idempotency_conflict' }), {
+        headers: { 'x-should-retry': 'false' },
+        status: 409,
+      });
+    };
+    const stopping = createProxiedRequest('https://xquik.com', 'xq_test', stopFetch);
+    await expect(stopping('/api/v1/x/tweets', { body: { text: 'hi' }, idempotencyKey: 'k1', method: 'POST' }))
+      .rejects.toThrow('Xquik API returned 409 (idempotency_conflict).');
+    expect(conflictAttempts).toBe(1);
+  });
+
+  it('rethrows a persistent network failure after exhausting retries', async () => {
+    expect.assertions(2);
+    let attempts = 0;
+    const failingFetch: typeof fetch = async () => {
+      attempts += 1;
+      throw new TypeError('socket hang up');
+    };
+    const request = createProxiedRequest('https://xquik.com', 'xq_test', failingFetch);
+    await expect(request('/api/v1/draws', { body: {}, method: 'POST' })).rejects.toThrow('socket hang up');
+    expect(attempts).toBe(3);
+  });
+
+  it('ignores negative retry-after headers and falls back to backoff', async () => {
+    expect.assertions(2);
+    let attempts = 0;
+    const mockFetch: typeof fetch = async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        return new Response(JSON.stringify({ error: 'busy' }), {
+          headers: { 'retry-after': '-5' },
+          status: 503,
+        });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+    const request = createProxiedRequest('https://xquik.com', 'xq_test', mockFetch);
+    await expect(request('/api/v1/support/tickets', { body: {}, method: 'POST' })).resolves.toStrictEqual({ ok: true });
+    expect(attempts).toBe(2);
   });
 
   it('includes query parameters', async () => {

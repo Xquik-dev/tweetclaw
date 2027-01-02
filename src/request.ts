@@ -1,18 +1,35 @@
 // SPDX-FileCopyrightText: 2026 Xquik Contributors
 // SPDX-License-Identifier: MIT
 
+import { randomUUID } from 'node:crypto';
 import { MPP_OFFERS } from './api-spec.js';
 import { readEventStream } from './event-stream.js';
 import { apiPathProblem, canonicalPath, findRoute, matchesEndpointPath } from './routes.js';
 import type { EndpointInfo, FetchFunction, PayingFetch, RequestFunction, RequestOptions } from './types.js';
 
 const FETCH_TIMEOUT_MS = 30_000;
+const MAX_RETRIES = 2;
+const INITIAL_ATTEMPT = 0;
+const ATTEMPT_STEP = 1;
+const INITIAL_RETRY_DELAY_MS = 100;
+const RETRY_BACKOFF_BASE = 2;
+const MAX_RETRY_DELAY_MS = 60_000;
+const MS_PER_SECOND = 1000;
+const ZERO_MS = 0;
+const HTTP_REQUEST_TIMEOUT = 408;
+const HTTP_TOO_MANY_REQUESTS = 429;
+const HTTP_INTERNAL_SERVER_ERROR = 500;
+const HTTP_BAD_GATEWAY = 502;
+const HTTP_SERVICE_UNAVAILABLE = 503;
+const HTTP_GATEWAY_TIMEOUT = 504;
 const CONTENT_TYPE_HEADER = 'content-type';
 const API_KEY_HEADER = 'x-api-key';
 const AUTHORIZATION_HEADER = 'authorization';
 const IDEMPOTENCY_KEY_HEADER = 'Idempotency-Key';
 const LAST_EVENT_ID_HEADER = 'Last-Event-ID';
 const PAGE_BUDGET_HEADER = 'X-Xquik-Page-Budget-Ms';
+const SHOULD_RETRY_HEADER = 'x-should-retry';
+const RETRY_AFTER_HEADER = 'retry-after';
 const EVENT_STREAM_CONTENT = 'text/event-stream';
 const EVENT_STREAM_WAIT_MS = 25_000;
 const BEARER_PREFIX = 'Bearer ';
@@ -20,6 +37,14 @@ const API_KEY_PREFIX = 'xq_';
 const REDIRECT_STATUS_FIRST = 300;
 const REDIRECT_STATUS_LAST = 399;
 const MAX_SAFE_ERROR_CODE_LENGTH = 80;
+const RETRYABLE_STATUSES = new Set<number>([
+  HTTP_REQUEST_TIMEOUT,
+  HTTP_TOO_MANY_REQUESTS,
+  HTTP_INTERNAL_SERVER_ERROR,
+  HTTP_BAD_GATEWAY,
+  HTTP_SERVICE_UNAVAILABLE,
+  HTTP_GATEWAY_TIMEOUT,
+]);
 
 function buildAuthHeader(credential: string): Record<string, string> {
   return credential.startsWith(API_KEY_PREFIX)
@@ -270,6 +295,83 @@ async function readResponse(response: Response, options?: Readonly<RequestOption
   return json;
 }
 
+function shouldRetryResponse(response: Response): boolean {
+  const header = response.headers.get(SHOULD_RETRY_HEADER)?.toLowerCase();
+  if (header === 'true') {
+    return true;
+  }
+  return header === 'false' ? false : RETRYABLE_STATUSES.has(response.status);
+}
+
+function parseRetryAfterMs(response: Response | undefined): number | undefined {
+  const header = response?.headers.get(RETRY_AFTER_HEADER);
+  if (header === null || header === undefined) {
+    return undefined;
+  }
+  const seconds = Number(header);
+  if (!Number.isFinite(seconds) || seconds < ZERO_MS) {
+    return undefined;
+  }
+  return Math.min(seconds * MS_PER_SECOND, MAX_RETRY_DELAY_MS);
+}
+
+function retryDelayMs(response: Response | undefined, attempt: number): number {
+  return parseRetryAfterMs(response) ?? INITIAL_RETRY_DELAY_MS * (RETRY_BACKOFF_BASE ** attempt);
+}
+
+async function waitForRetry(delayMs: number): Promise<void> {
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, delayMs);
+  });
+}
+
+interface RetryRequestInit {
+  readonly body?: string;
+  readonly headers: Readonly<Record<string, string>>;
+  readonly method: string;
+  readonly redirect: 'manual';
+}
+
+type FetchOutcome = { readonly error: unknown } | { readonly response: Response };
+
+async function attemptFetch(
+  activeFetch: FetchFunction,
+  url: string,
+  init: Readonly<RetryRequestInit>,
+): Promise<FetchOutcome> {
+  try {
+    const response = await activeFetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    return { response };
+  } catch (error: unknown) {
+    return { error };
+  }
+}
+
+async function sendWithRetry(
+  activeFetch: FetchFunction,
+  url: string,
+  init: Readonly<RetryRequestInit>,
+): Promise<Response> {
+  for (let attempt = INITIAL_ATTEMPT; ; attempt += ATTEMPT_STEP) {
+    const outcome = await attemptFetch(activeFetch, url, init);
+    if ('error' in outcome) {
+      if (attempt >= MAX_RETRIES) {
+        throw outcome.error;
+      }
+      await waitForRetry(retryDelayMs(undefined, attempt));
+      continue;
+    }
+    if (attempt >= MAX_RETRIES || !shouldRetryResponse(outcome.response)) {
+      return outcome.response;
+    }
+    await outcome.response.arrayBuffer();
+    await waitForRetry(retryDelayMs(outcome.response, attempt));
+  }
+}
+
 function createProxiedRequest(
   baseUrl: string,
   credential: string,
@@ -284,16 +386,22 @@ function createProxiedRequest(
     }
     const activeFetch = fetchFor(verdict.endpoint, fetchFunction, payFor);
     const hasBody = options.body !== undefined;
-    const response = await activeFetch(buildFetchUrl(baseUrl, canonicalPath(path), options.query), {
-      ...(hasBody ? { body: JSON.stringify(options.body) } : {}),
-      headers: {
-        ...buildFetchHeaders(credential, hasBody, options.idempotencyKey, options.lastEventId),
-        ...pageBudgetHeader(verdict.endpoint, options.pageBudgetMs),
+    const idempotencyKey = method === 'GET'
+      ? options.idempotencyKey
+      : options.idempotencyKey ?? randomUUID();
+    const response = await sendWithRetry(
+      activeFetch,
+      buildFetchUrl(baseUrl, canonicalPath(path), options.query),
+      {
+        ...(hasBody ? { body: JSON.stringify(options.body) } : {}),
+        headers: {
+          ...buildFetchHeaders(credential, hasBody, idempotencyKey, options.lastEventId),
+          ...pageBudgetHeader(verdict.endpoint, options.pageBudgetMs),
+        },
+        method,
+        redirect: 'manual',
       },
-      method,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
+    );
     assertNoRedirect(response);
     return readResponse(response, options);
   };
@@ -305,7 +413,6 @@ export {
   buildFetchUrl,
   createProxiedRequest,
   EVENT_STREAM_WAIT_MS,
-  IDEMPOTENCY_KEY_HEADER,
   isProhibitedRequest,
   isStaticallyRefused,
   LAST_EVENT_ID_HEADER,
