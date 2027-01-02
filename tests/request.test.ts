@@ -226,7 +226,7 @@ describe('createProxiedRequest', () => {
       });
     };
     const request = createProxiedRequest('https://xquik.com', '', undefined, payFor);
-    await expect(request('/api/v1/trends')).rejects.toThrow('Xquik API returned 503.');
+    await expect(request('/api/v1/trends')).rejects.toThrow('Xquik API returned 503 (service_unavailable).');
     expect(payingCalls).toBe(1);
   });
 
