@@ -339,19 +339,20 @@ async function waitForRetry(delayMs: number, signal?: AbortSignal): Promise<void
     });
     return;
   }
-  if (signal.aborted) {
-    throw abortError(signal);
+  const activeSignal = signal;
+  if (activeSignal.aborted) {
+    throw abortError(activeSignal);
   }
   await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
+      activeSignal.removeEventListener('abort', onAbort);
       resolve();
     }, delayMs);
     function onAbort(): void {
       clearTimeout(timer);
-      reject(abortError(signal));
+      reject(abortError(activeSignal));
     }
-    signal.addEventListener('abort', onAbort, { once: true });
+    activeSignal.addEventListener('abort', onAbort, { once: true });
   });
 }
 
