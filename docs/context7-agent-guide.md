@@ -126,7 +126,7 @@ Users top up credits at [dashboard.xquik.com](https://dashboard.xquik.com/en/bil
 
 ## Rate limits
 
-Standard X (Twitter) API rate limits allow 500 reads per second and 6,000 changes per minute per account, including connected X write actions.
+Standard X (Twitter) API read rate limits allow 500 GET, HEAD, and OPTIONS requests per second per account across all API keys.
 Wait for `Retry-After` on HTTP `429`.
 See [X (Twitter) rate limits](https://docs.xquik.com/guides/rate-limits).
 
