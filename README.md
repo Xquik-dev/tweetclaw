@@ -273,9 +273,9 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 ## API coverage
 
 <!-- api-coverage:start (npm run generate-api-contract writes this block) -->
-The live [Xquik OpenAPI spec](https://xquik.com/openapi.json) lists 225 operations. An operation is 1 method on 1 path.
+The live [Xquik OpenAPI spec](https://xquik.com/openapi.json) lists 226 operations. An operation is 1 method on 1 path.
 
-Agents can call 190 of them through `tweetclaw`. TweetClaw leaves out the other 35.
+Agents can call 191 of them through `tweetclaw`. TweetClaw leaves out the other 35.
 
 | Left out | Operations |
 | --- | --- |
@@ -283,7 +283,7 @@ Agents can call 190 of them through `tweetclaw`. TweetClaw leaves out the other 
 | X account connection, guest wallet checkout, webhook lifecycle mutations & support file downloads | 14 |
 | Documentation search outside `/api/v1` | 8 |
 
-21 of the 190 accept MPP. Run `explore` with `mpp` set to `true` to list them.
+21 of the 191 accept MPP. Run `explore` with `mpp` set to `true` to list them.
 <!-- api-coverage:end -->
 
 | Category | Examples | Access |

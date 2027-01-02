@@ -68,6 +68,7 @@ const BLOCKED_CALLS = [
 const ACCOUNT_AND_SUPPORT_CALLS = [
   ['PATCH', '/api/v1/account'],
   ['PUT', '/api/v1/account/x-identity'],
+  ['DELETE', '/api/v1/account/x-identity'],
   ['GET', '/api/v1/support/tickets'],
   ['POST', '/api/v1/support/tickets'],
   ['GET', '/api/v1/support/tickets/ticket_1'],
