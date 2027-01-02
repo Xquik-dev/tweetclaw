@@ -67,15 +67,25 @@ describe('catalog matching', () => {
     expect(request.query).toStrictEqual({ limit: '5', q: 'ai', verified: 'true' });
   });
 
-  it('requires valid idempotency keys for X writes', () => {
-    expect.assertions(4);
+  it('generates UUID v4 idempotency keys for writes and validates explicit keys', () => {
+    expect.assertions(8);
+    const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
     const request = {
       body: { account: '@xquik', text: 'Hello.' },
       method: 'POST',
       path: '/api/v1/x/tweets',
     } as const;
 
-    expect(() => resolveCatalogRequest(request)).toThrow('idempotencyKey');
+    const first = resolveCatalogRequest(request).idempotencyKey;
+    const second = resolveCatalogRequest(request).idempotencyKey;
+    expect(first).toMatch(uuidV4);
+    expect(second).toMatch(uuidV4);
+    expect(first).not.toBe(second);
+    expect(
+      resolveCatalogRequest({ body: { tweetUrl: 'https://x.com/a/status/1' }, method: 'POST', path: '/api/v1/draws' })
+        .idempotencyKey,
+    ).toMatch(uuidV4);
+    expect(() => resolveCatalogRequest({ ...request, idempotencyKey: '' })).toThrow('idempotencyKey');
     expect(() => resolveCatalogRequest({ ...request, idempotencyKey: 'bad key' })).toThrow(
       'idempotencyKey',
     );

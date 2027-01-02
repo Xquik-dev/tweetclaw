@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Xquik Contributors
 // SPDX-License-Identifier: MIT
 
+import { randomUUID } from 'node:crypto';
 import { API_SPEC, APPROVAL_FREE_READS } from '../api-spec.js';
-import { IDEMPOTENCY_KEY_HEADER, LAST_EVENT_ID_HEADER } from '../request.js';
+import { LAST_EVENT_ID_HEADER } from '../request.js';
 import { apiPathProblem, findRoute, matchesEndpointPath } from '../routes.js';
 import type { EndpointInfo, ExploreParams, RequestOptions, TweetclawParams } from '../types.js';
 
@@ -42,28 +43,23 @@ function isVisibleAscii(value: string): boolean {
   return true;
 }
 
-function requiresIdempotencyKey(endpoint: Readonly<EndpointInfo>): boolean {
-  return endpoint.parameters.some(
-    (parameter) =>
-      parameter.in === 'header' && parameter.name === IDEMPOTENCY_KEY_HEADER && parameter.required,
-  );
+function isValidIdempotencyKey(value: string): boolean {
+  return value.length > 0 && value.length <= MAX_IDEMPOTENCY_KEY_LENGTH && isVisibleAscii(value);
 }
 
-function validateWriteIdempotencyKey(
-  endpoint: Readonly<EndpointInfo>,
+function resolveWriteIdempotencyKey(
+  method: string,
   idempotencyKey: string | undefined,
-): void {
-  if (!requiresIdempotencyKey(endpoint)) return;
-  if (
-    idempotencyKey === undefined
-    || idempotencyKey.length === 0
-    || idempotencyKey.length > MAX_IDEMPOTENCY_KEY_LENGTH
-    || !isVisibleAscii(idempotencyKey)
-  ) {
-    throw new Error(
-      'idempotencyKey is invalid. Use 1-255 visible ASCII characters and reuse it only for an identical retry.',
-    );
+): string | undefined {
+  if (idempotencyKey !== undefined) {
+    if (!isValidIdempotencyKey(idempotencyKey)) {
+      throw new Error(
+        'idempotencyKey is invalid. Use 1-255 visible ASCII characters and reuse it only for an identical retry.',
+      );
+    }
+    return idempotencyKey;
   }
+  return method === 'GET' ? undefined : randomUUID();
 }
 
 function validateLastEventId(endpoint: Readonly<EndpointInfo>, lastEventId: string | undefined): void {
@@ -107,11 +103,17 @@ function resolveCatalogRequest(
   if (options?.mppMode === true && endpoint.mpp === undefined) {
     throw new Error(`Endpoint does not support MPP. Choose an MPP-eligible read route: ${method} ${endpoint.path}`);
   }
-  validateWriteIdempotencyKey(endpoint, idempotencyKey);
+  const resolvedIdempotencyKey = resolveWriteIdempotencyKey(method, idempotencyKey);
   validateLastEventId(endpoint, lastEventId);
 
   const query = normalizeQuery(rawQuery);
-  return { ...request, endpoint, method, ...(query === undefined ? {} : { query }) };
+  return {
+    ...request,
+    endpoint,
+    method,
+    ...(resolvedIdempotencyKey === undefined ? {} : { idempotencyKey: resolvedIdempotencyKey }),
+    ...(query === undefined ? {} : { query }),
+  };
 }
 
 function endpointMatchesQuery(endpoint: Readonly<EndpointInfo>, query: string): boolean {

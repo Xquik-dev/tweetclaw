@@ -2,6 +2,12 @@
 
 All notable public changes appear in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- Auto-generate a lowercase UUID v4 `Idempotency-Key` header for non-GET requests when `idempotencyKey` is omitted (preserving valid caller keys) and retry transient network and HTTP failures with the same key.
+
 ## [1.11.1] - 2026-12-27
 
 ### Security

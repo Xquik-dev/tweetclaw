@@ -389,13 +389,16 @@ describe('tweetclaw over the generated catalog', () => {
     expect(result.sent.map((request) => request.headers)).toStrictEqual([{ 'x-api-key': 'xq_test' }]);
   });
 
-  it('requires an idempotency key to delete a DM', async () => {
-    expect.assertions(3);
+  it('auto-generates a UUID v4 idempotency key to delete a DM and preserves an explicit one', async () => {
+    expect.assertions(4);
+    const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
     const request = { method: 'DELETE', path: '/api/v1/x/dm/44196397/messages/1900000000000000000' };
-    const refused = await call(request);
+    const generated = await call(request);
     const accepted = await call({ ...request, idempotencyKey: 'dm-delete-001' });
-    expect(refused.text).toContain('idempotencyKey');
-    expect(refused.sent).toStrictEqual([]);
+    const generatedHeaders = generated.sent[0]?.headers as Readonly<Record<string, string>> | undefined;
+    expect(generated.isError).toBe(false);
+    expect(generatedHeaders?.['Idempotency-Key']).toMatch(uuidV4);
+    expect(generatedHeaders?.['x-api-key']).toBe('xq_test');
     expect(accepted.sent.map((sent) => sent.headers)).toStrictEqual([
       { 'Idempotency-Key': 'dm-delete-001', 'x-api-key': 'xq_test' },
     ]);

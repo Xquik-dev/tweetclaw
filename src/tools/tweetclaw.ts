@@ -15,7 +15,7 @@ Use "explore" first. Then provide these fields.
 - method is GET, POST, PATCH, PUT, or DELETE
 - query holds the query parameters as an object
 - body holds the JSON request body
-- idempotencyKey is a unique key that X write actions require
+- idempotencyKey is optional. TweetClaw generates one UUID v4 per write and reuses it on retries.
 - pageBudgetMs sets X-Xquik-Page-Budget-Ms for reads that list this header
 - lastEventId resumes GET /api/v1/events/stream after the lastEventId it returned
 
@@ -58,19 +58,33 @@ const EXECUTION_TIMEOUT_MS = 30_000;
 function createExecutionTimeout(timeoutMs: number): {
   readonly cancel: () => void;
   readonly promise: Promise<never>;
+  readonly signal: Readonly<AbortSignal>;
 } {
-  const controller = new AbortController();
+  const timeoutController = new AbortController();
+  const cancelController = new AbortController();
   const promise = new Promise<never>((_resolve, reject) => {
     const timeoutId = setTimeout(() => {
-      reject(new Error(`Request timed out after ${String(timeoutMs / MS_PER_SECOND)} seconds. Narrow the request or retry.`));
+      const error = new Error(`Request timed out after ${String(timeoutMs / MS_PER_SECOND)} seconds. Narrow the request or retry.`);
+      timeoutController.abort(error);
+      reject(error);
     }, timeoutMs);
-    controller.signal.addEventListener('abort', () => { clearTimeout(timeoutId); }, { once: true });
+    cancelController.signal.addEventListener('abort', () => { clearTimeout(timeoutId); }, { once: true });
   });
 
   return {
-    cancel: (): void => { controller.abort(); },
+    cancel: (): void => { cancelController.abort(); },
     promise,
+    signal: timeoutController.signal,
   };
+}
+
+async function swallowRejection(pending: Promise<unknown>): Promise<boolean> {
+  try {
+    await pending;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 interface TweetclawOptions {
@@ -98,10 +112,12 @@ async function handleTweetclaw(options: Readonly<TweetclawOptions>): Promise<Too
     const requestInfo = resolveCatalogRequest(params, { mppMode });
     const request: RequestFunction = createProxiedRequest(baseUrl, credential, fetchFunction, payFor);
     const timeout = createExecutionTimeout(timeoutMs);
+    const pendingRequest = request(requestInfo.path, { ...requestInfo, signal: timeout.signal });
+    void swallowRejection(pendingRequest);
 
     try {
       const result: unknown = await Promise.race([
-        request(requestInfo.path, requestInfo),
+        pendingRequest,
         timeout.promise,
       ]);
 
