@@ -38,6 +38,7 @@ interface RequestOptions {
   readonly pageBudgetMs?: number;
   readonly method?: string;
   readonly query?: Readonly<Record<string, string>>;
+  readonly signal?: Readonly<AbortSignal>;
 }
 
 type RequestFunction = (path: string, options?: Readonly<RequestOptions>) => Promise<unknown>;

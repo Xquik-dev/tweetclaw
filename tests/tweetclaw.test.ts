@@ -148,6 +148,34 @@ describe('handleTweetclaw', () => {
     expect(result.content[0]?.text).toContain('timed out');
   });
 
+  it('aborts pending write retries when execution timeout fires', async () => {
+    expect.assertions(3);
+    let calls = 0;
+    const retryableFetch: typeof fetch = async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ error: 'service_unavailable' }), {
+        headers: { 'retry-after': '0.2' },
+        status: 503,
+      });
+    };
+    const result = await handleTweetclaw({
+      baseUrl: 'https://xquik.com',
+      credential: 'xq_test',
+      fetchFunction: retryableFetch,
+      params: {
+        body: { account: '@test', text: 'hello' },
+        idempotencyKey: 'timeout-key-1',
+        method: 'POST',
+        path: '/api/v1/x/tweets',
+      },
+      timeoutMs: 50,
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toContain('timed out');
+    await new Promise<void>((resolve) => { setTimeout(resolve, 260); });
+    expect(calls).toBe(1);
+  });
+
   it('handles synchronous request failures before timeout setup completes', async () => {
     expect.assertions(2);
     const throwingFetch: typeof fetch = () => {
