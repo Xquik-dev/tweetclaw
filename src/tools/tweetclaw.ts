@@ -58,19 +58,33 @@ const EXECUTION_TIMEOUT_MS = 30_000;
 function createExecutionTimeout(timeoutMs: number): {
   readonly cancel: () => void;
   readonly promise: Promise<never>;
+  readonly signal: AbortSignal;
 } {
-  const controller = new AbortController();
+  const timeoutController = new AbortController();
+  const cancelController = new AbortController();
   const promise = new Promise<never>((_resolve, reject) => {
     const timeoutId = setTimeout(() => {
-      reject(new Error(`Request timed out after ${String(timeoutMs / MS_PER_SECOND)} seconds. Narrow the request or retry.`));
+      const error = new Error(`Request timed out after ${String(timeoutMs / MS_PER_SECOND)} seconds. Narrow the request or retry.`);
+      timeoutController.abort(error);
+      reject(error);
     }, timeoutMs);
-    controller.signal.addEventListener('abort', () => { clearTimeout(timeoutId); }, { once: true });
+    cancelController.signal.addEventListener('abort', () => { clearTimeout(timeoutId); }, { once: true });
   });
 
   return {
-    cancel: (): void => { controller.abort(); },
+    cancel: (): void => { cancelController.abort(); },
     promise,
+    signal: timeoutController.signal,
   };
+}
+
+async function swallowRejection(pending: Promise<unknown>): Promise<boolean> {
+  try {
+    await pending;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 interface TweetclawOptions {
@@ -98,10 +112,12 @@ async function handleTweetclaw(options: Readonly<TweetclawOptions>): Promise<Too
     const requestInfo = resolveCatalogRequest(params, { mppMode });
     const request: RequestFunction = createProxiedRequest(baseUrl, credential, fetchFunction, payFor);
     const timeout = createExecutionTimeout(timeoutMs);
+    const pendingRequest = request(requestInfo.path, { ...requestInfo, signal: timeout.signal });
+    void swallowRejection(pendingRequest);
 
     try {
       const result: unknown = await Promise.race([
-        request(requestInfo.path, requestInfo),
+        pendingRequest,
         timeout.promise,
       ]);
 

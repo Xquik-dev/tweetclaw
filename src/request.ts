@@ -191,13 +191,21 @@ function isProhibitedRequest(method: string, path: string): boolean {
   return 'refusal' in judgeRequest(method.toUpperCase(), path);
 }
 
+interface SelectedFetch {
+  readonly activeFetch: FetchFunction;
+  readonly isPayingFetch: boolean;
+}
+
 function fetchFor(
   endpoint: EndpointInfo,
   fetchFunction: FetchFunction | undefined,
   payFor: PayingFetch | undefined,
-): FetchFunction {
+): SelectedFetch {
   const offer = MPP_OFFERS.get(endpoint);
-  return payFor === undefined || offer === undefined ? fetchFunction ?? globalThis.fetch : payFor(offer);
+  if (payFor === undefined || offer === undefined) {
+    return { activeFetch: fetchFunction ?? globalThis.fetch, isPayingFetch: false };
+  }
+  return { activeFetch: payFor(offer), isPayingFetch: true };
 }
 
 async function readResponseJson(response: Response): Promise<unknown> {
@@ -315,9 +323,35 @@ function retryDelayMs(response: Response | undefined, attempt: number): number {
   return parseRetryAfterMs(response) ?? INITIAL_RETRY_DELAY_MS * (RETRY_BACKOFF_BASE ** attempt);
 }
 
-async function waitForRetry(delayMs: number): Promise<void> {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, delayMs);
+function abortError(signal: AbortSignal): Error {
+  return signal.reason instanceof Error ? signal.reason : new Error('Request aborted.');
+}
+
+function signalForAttempt(callerSignal?: AbortSignal): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  return callerSignal === undefined ? timeoutSignal : AbortSignal.any([timeoutSignal, callerSignal]);
+}
+
+async function waitForRetry(delayMs: number, signal?: AbortSignal): Promise<void> {
+  if (signal === undefined) {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, delayMs);
+    });
+    return;
+  }
+  if (signal.aborted) {
+    throw abortError(signal);
+  }
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, delayMs);
+    function onAbort(): void {
+      clearTimeout(timer);
+      reject(abortError(signal));
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
   });
 }
 
@@ -334,11 +368,12 @@ async function attemptFetch(
   activeFetch: FetchFunction,
   url: string,
   init: Readonly<RetryRequestInit>,
+  signal?: AbortSignal,
 ): Promise<FetchOutcome> {
   try {
     const response = await activeFetch(url, {
       ...init,
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      signal: signalForAttempt(signal),
     });
     return { response };
   } catch (error: unknown) {
@@ -346,25 +381,41 @@ async function attemptFetch(
   }
 }
 
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted === true) {
+    throw abortError(signal);
+  }
+}
+
+function shouldRetryAttempt(attempt: number, signal?: AbortSignal): boolean {
+  return attempt < MAX_RETRIES && signal?.aborted !== true;
+}
+
+function canRetryResponse(attempt: number, response: Response): boolean {
+  return attempt < MAX_RETRIES && shouldRetryResponse(response);
+}
+
 async function sendWithRetry(
   activeFetch: FetchFunction,
   url: string,
   init: Readonly<RetryRequestInit>,
+  signal?: AbortSignal,
 ): Promise<Response> {
   for (let attempt = INITIAL_ATTEMPT; ; attempt += ATTEMPT_STEP) {
-    const outcome = await attemptFetch(activeFetch, url, init);
+    throwIfAborted(signal);
+    const outcome = await attemptFetch(activeFetch, url, init, signal);
     if ('error' in outcome) {
-      if (attempt >= MAX_RETRIES) {
+      if (!shouldRetryAttempt(attempt, signal)) {
         throw outcome.error;
       }
-      await waitForRetry(retryDelayMs(undefined, attempt));
+      await waitForRetry(retryDelayMs(undefined, attempt), signal);
       continue;
     }
-    if (attempt >= MAX_RETRIES || !shouldRetryResponse(outcome.response)) {
+    if (!canRetryResponse(attempt, outcome.response)) {
       return outcome.response;
     }
     await outcome.response.arrayBuffer();
-    await waitForRetry(retryDelayMs(outcome.response, attempt));
+    await waitForRetry(retryDelayMs(outcome.response, attempt), signal);
   }
 }
 
@@ -380,24 +431,24 @@ function createProxiedRequest(
     if ('refusal' in verdict) {
       throw new Error(verdict.refusal);
     }
-    const activeFetch = fetchFor(verdict.endpoint, fetchFunction, payFor);
+    const { activeFetch, isPayingFetch } = fetchFor(verdict.endpoint, fetchFunction, payFor);
     const hasBody = options.body !== undefined;
     const idempotencyKey = method === 'GET'
       ? options.idempotencyKey
       : options.idempotencyKey ?? randomUUID();
-    const response = await sendWithRetry(
-      activeFetch,
-      buildFetchUrl(baseUrl, canonicalPath(path), options.query),
-      {
-        ...(hasBody ? { body: JSON.stringify(options.body) } : {}),
-        headers: {
-          ...buildFetchHeaders(credential, hasBody, idempotencyKey, options.lastEventId),
-          ...pageBudgetHeader(verdict.endpoint, options.pageBudgetMs),
-        },
-        method,
-        redirect: 'manual',
+    const fetchUrl = buildFetchUrl(baseUrl, canonicalPath(path), options.query);
+    const init: RetryRequestInit = {
+      ...(hasBody ? { body: JSON.stringify(options.body) } : {}),
+      headers: {
+        ...buildFetchHeaders(credential, hasBody, idempotencyKey, options.lastEventId),
+        ...pageBudgetHeader(verdict.endpoint, options.pageBudgetMs),
       },
-    );
+      method,
+      redirect: 'manual',
+    };
+    const response = isPayingFetch
+      ? await activeFetch(fetchUrl, { ...init, signal: signalForAttempt(options.signal) })
+      : await sendWithRetry(activeFetch, fetchUrl, init, options.signal);
     assertNoRedirect(response);
     return readResponse(response, options);
   };

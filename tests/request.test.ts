@@ -215,6 +215,95 @@ describe('createProxiedRequest', () => {
     expect(attempts).toBe(2);
   });
 
+  it('does not retry MPP-paying fetches on transient 503 responses', async () => {
+    expect.assertions(2);
+    let payingCalls = 0;
+    const payFor = () => async () => {
+      payingCalls += 1;
+      return new Response(JSON.stringify({ error: 'service_unavailable' }), {
+        headers: { 'retry-after': '0' },
+        status: 503,
+      });
+    };
+    const request = createProxiedRequest('https://xquik.com', '', undefined, payFor);
+    await expect(request('/api/v1/trends')).rejects.toThrow('Xquik API returned 503.');
+    expect(payingCalls).toBe(1);
+  });
+
+  it('stops retrying when caller signal aborts before, during, or between attempts', async () => {
+    expect.assertions(9);
+
+    const preAborted = new AbortController();
+    preAborted.abort('cancelled');
+    let preCalls = 0;
+    const preFetch: typeof fetch = async () => {
+      preCalls += 1;
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+    const preRequest = createProxiedRequest('https://xquik.com', 'xq_test', preFetch);
+    await expect(preRequest('/api/v1/draws', { body: {}, method: 'POST', signal: preAborted.signal }))
+      .rejects.toThrow('Request aborted.');
+    expect(preCalls).toBe(0);
+
+    const inFlightController = new AbortController();
+    let inFlightCalls = 0;
+    const inFlightFetch: typeof fetch = async () => {
+      inFlightCalls += 1;
+      inFlightController.abort(new Error('caller cancelled'));
+      throw new Error('caller cancelled');
+    };
+    const inFlightRequest = createProxiedRequest('https://xquik.com', 'xq_test', inFlightFetch);
+    await expect(inFlightRequest('/api/v1/draws', { body: {}, method: 'POST', signal: inFlightController.signal }))
+      .rejects.toThrow('caller cancelled');
+    expect(inFlightCalls).toBe(1);
+
+    const postResponseController = new AbortController();
+    let postResponseCalls = 0;
+    const postResponseFetch: typeof fetch = async () => {
+      postResponseCalls += 1;
+      postResponseController.abort(new Error('aborted during response'));
+      return new Response(JSON.stringify({ error: 'busy' }), {
+        headers: { 'retry-after': '1' },
+        status: 503,
+      });
+    };
+    const postResponseRequest = createProxiedRequest('https://xquik.com', 'xq_test', postResponseFetch);
+    await expect(postResponseRequest('/api/v1/draws', { body: {}, method: 'POST', signal: postResponseController.signal }))
+      .rejects.toThrow('aborted during response');
+    expect(postResponseCalls).toBe(1);
+
+    const midWaitController = new AbortController();
+    let midWaitCalls = 0;
+    const midWaitFetch: typeof fetch = async () => {
+      midWaitCalls += 1;
+      setTimeout(() => { midWaitController.abort(new Error('aborted while waiting')); }, 15);
+      return new Response(JSON.stringify({ error: 'busy' }), {
+        headers: { 'retry-after': '5' },
+        status: 503,
+      });
+    };
+    const midWaitRequest = createProxiedRequest('https://xquik.com', 'xq_test', midWaitFetch);
+    await expect(midWaitRequest('/api/v1/draws', { body: {}, method: 'POST', signal: midWaitController.signal }))
+      .rejects.toThrow('aborted while waiting');
+    expect(midWaitCalls).toBe(1);
+
+    const liveController = new AbortController();
+    let liveCalls = 0;
+    const liveFetch: typeof fetch = async () => {
+      liveCalls += 1;
+      if (liveCalls === 1) {
+        return new Response(JSON.stringify({ error: 'busy' }), {
+          headers: { 'retry-after': '0' },
+          status: 503,
+        });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+    const liveRequest = createProxiedRequest('https://xquik.com', 'xq_test', liveFetch);
+    await expect(liveRequest('/api/v1/draws', { body: {}, method: 'POST', signal: liveController.signal }))
+      .resolves.toStrictEqual({ ok: true });
+  });
+
   it('includes query parameters', async () => {
     expect.assertions(1);
     const mockFetch: typeof fetch = async (input) => {
