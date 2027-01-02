@@ -202,10 +202,9 @@ function fetchFor(
   payFor: PayingFetch | undefined,
 ): SelectedFetch {
   const offer = MPP_OFFERS.get(endpoint);
-  if (payFor === undefined || offer === undefined) {
-    return { activeFetch: fetchFunction ?? globalThis.fetch, isPayingFetch: false };
-  }
-  return { activeFetch: payFor(offer), isPayingFetch: true };
+  return payFor === undefined || offer === undefined
+    ? { activeFetch: fetchFunction ?? globalThis.fetch, isPayingFetch: false }
+    : { activeFetch: payFor(offer), isPayingFetch: true };
 }
 
 async function readResponseJson(response: Response): Promise<unknown> {
@@ -323,16 +322,16 @@ function retryDelayMs(response: Response | undefined, attempt: number): number {
   return parseRetryAfterMs(response) ?? INITIAL_RETRY_DELAY_MS * (RETRY_BACKOFF_BASE ** attempt);
 }
 
-function abortError(signal: AbortSignal): Error {
+function abortError(signal: Readonly<AbortSignal>): Error {
   return signal.reason instanceof Error ? signal.reason : new Error('Request aborted.');
 }
 
-function signalForAttempt(callerSignal?: AbortSignal): AbortSignal {
+function signalForAttempt(callerSignal?: Readonly<AbortSignal>): AbortSignal {
   const timeoutSignal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
   return callerSignal === undefined ? timeoutSignal : AbortSignal.any([timeoutSignal, callerSignal]);
 }
 
-async function waitForRetry(delayMs: number, signal?: AbortSignal): Promise<void> {
+async function waitForRetry(delayMs: number, signal?: Readonly<AbortSignal>): Promise<void> {
   if (signal === undefined) {
     await new Promise<void>((resolve) => {
       setTimeout(resolve, delayMs);
@@ -369,7 +368,7 @@ async function attemptFetch(
   activeFetch: FetchFunction,
   url: string,
   init: Readonly<RetryRequestInit>,
-  signal?: AbortSignal,
+  signal?: Readonly<AbortSignal>,
 ): Promise<FetchOutcome> {
   try {
     const response = await activeFetch(url, {
@@ -382,13 +381,13 @@ async function attemptFetch(
   }
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: Readonly<AbortSignal>): void {
   if (signal?.aborted === true) {
     throw abortError(signal);
   }
 }
 
-function shouldRetryAttempt(attempt: number, signal?: AbortSignal): boolean {
+function shouldRetryAttempt(attempt: number, signal?: Readonly<AbortSignal>): boolean {
   return attempt < MAX_RETRIES && signal?.aborted !== true;
 }
 
@@ -400,7 +399,7 @@ async function sendWithRetry(
   activeFetch: FetchFunction,
   url: string,
   init: Readonly<RetryRequestInit>,
-  signal?: AbortSignal,
+  signal?: Readonly<AbortSignal>,
 ): Promise<Response> {
   for (let attempt = INITIAL_ATTEMPT; ; attempt += ATTEMPT_STEP) {
     throwIfAborted(signal);

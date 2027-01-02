@@ -58,7 +58,7 @@ const EXECUTION_TIMEOUT_MS = 30_000;
 function createExecutionTimeout(timeoutMs: number): {
   readonly cancel: () => void;
   readonly promise: Promise<never>;
-  readonly signal: AbortSignal;
+  readonly signal: Readonly<AbortSignal>;
 } {
   const timeoutController = new AbortController();
   const cancelController = new AbortController();
