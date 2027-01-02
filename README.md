@@ -230,7 +230,7 @@ TweetClaw keeps every allowed Xquik response field, omits absent optional fields
 Request `next_cursor` while `has_next_page` is `true`.
 See [Read Data Richness](https://docs.xquik.com/guides/tweet-profile-api-fields) for exact tweet, profile, and media fields.
 
-Standard rate limits allow 500 reads per second, 6,000 resource changes per minute, and 120 connected X (Twitter) actions per minute.
+Standard X (Twitter) API read rate limits allow 500 GET, HEAD, and OPTIONS requests per second per account across all API keys.
 Wait for `Retry-After` on HTTP `429` responses and read the [rate limits guide](https://docs.xquik.com/guides/rate-limits).
 
 ## X (Twitter) API pricing and access
@@ -329,8 +329,7 @@ Tweet search, user search, timelines, monitors, and writes require an Xquik API 
 
 ### What are the X (Twitter) API rate limits in TweetClaw?
 
-Standard buckets allow 500 reads per second and 6,000 changes per minute.
-Connected X (Twitter) actions allow 120 requests per minute.
+Standard read rate limits allow 500 GET, HEAD, and OPTIONS requests per second per account across all API keys.
 Wait for `Retry-After` on HTTP `429`, and check [rate limits](https://docs.xquik.com/guides/rate-limits).
 
 ### Do I need an X (Twitter) developer account?

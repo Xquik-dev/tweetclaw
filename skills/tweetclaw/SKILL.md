@@ -123,7 +123,7 @@ npm i mppx@0.22.4 viem@2.57.19
 | [Documentation](https://docs.xquik.com) | Product and workflow guides |
 | [API reference](https://docs.xquik.com/api-reference/overview) | Parameters and response shapes |
 | [Read data richness](https://docs.xquik.com/guides/tweet-profile-api-fields) | Tweet, profile, and media fields |
-| [Rate limits](https://docs.xquik.com/guides/rate-limits) | Read, change, and X (Twitter) action limits |
+| [Rate limits](https://docs.xquik.com/guides/rate-limits) | Read rate limits and `Retry-After` handling |
 | [Billing](https://docs.xquik.com/guides/billing) | Current access and prices |
 | [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) | Prepaid accountless REST reads |
 | [MPP quickstart](https://docs.xquik.com/mpp/quickstart) | Per-call HTTP 402 reads |
